@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta id="vp-meta" name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, user-scalable=yes">
 <title>ECODOC</title>
-<!-- ECODOC v11.2 -->
+<!-- ECODOC v11.3 -->
 <meta name="description" content="ECODOC 2008 Global Economic Register — Vista Aero Glass, HD World Map, Pop-Out Leaderboards & GM Suite">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -2407,14 +2407,20 @@ body.dark .bdg-pill.dn { background: rgba(255,96,96,0.2); color: #ff9c9c; border
 
 
 /* ========== ECODOC v10 DECLUTTERED AERO LAYOUT, GM DYNAMICS & ENHANCED MOBILE MODE ========== */
-.toolbar { gap: 7px; padding: 6px 10px; }
+.toolbar { position: relative; z-index: 15; gap: 7px; padding: 6px 10px; }
+#tools-wrap { position: relative; z-index: 35; display: inline-flex; }
 .tabs { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; padding: 5px 8px 0; gap: 3px; }
 .tabs .tab { flex: 0 0 auto; white-space: nowrap; padding: 6px 12px; }
 .bar { gap: 8px; padding: 7px 12px; }
 .sum { gap: 9px; padding: 9px 12px; }
-.tools-drop { min-width: 215px; padding: 5px; }
-.tools-drop button { display: flex; align-items: center; gap: 7px; width: 100%; text-align: left; padding: 7px 10px; border: 0; background: transparent; border-radius: 5px; cursor: pointer; font-size: 12.5px; color: inherit; }
+.tools-drop { min-width: 224px; padding: 5px; background: #ffffff; color: #16304c; z-index: 80; }
+.tools-drop:not([hidden]) { display: block !important; }
+body.dark .tools-drop { background: #122236 !important; color: #e6f2ff !important; border-color: #365c88 !important; }
+.tools-drop button { display: flex; align-items: center; gap: 7px; width: 100%; text-align: left; padding: 7px 10px; border: 0; background: transparent; border-radius: 5px; cursor: pointer; font-size: 12.5px; color: inherit; font-weight: 500; }
 .tools-drop button:hover { background: rgba(42,126,216,0.16); }
+body.dark .tools-drop button:hover { background: rgba(96,174,255,0.22); }
+.scrim { z-index: 9600 !important; }
+.loginp { z-index: 9700 !important; }
 .btn.lk-on { background: linear-gradient(180deg, #ffe7e2 0%, #ffc8bc 100%); border-color: #c94e38; color: #7a1c0d; font-weight: 700; }
 body.dark .btn.lk-on { background: linear-gradient(180deg, #5c221a 0%, #3d1510 100%); border-color: #c95a46; color: #ffcdc4; }
 .gp-lock-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 8px; }
@@ -2748,7 +2754,11 @@ body.mobile .oec-map { height: 420px !important; }
           <button data-act="tab-n"><span>Nations</span></button>
           <button data-act="tab-x"><span>Exchange Rates</span></button>
           <button data-act="tab-gm"><span>Global Market</span></button>
+          <button data-act="tab-dem"><span>Goods &amp; Services</span></button>
           <button data-act="tab-sm"><span>Stock Market</span></button>
+          <button data-act="tab-mc"><span>Companies</span></button>
+          <button data-act="tab-wl"><span>Global Wealth</span></button>
+          <button data-act="tab-fdi"><span>FDI</span></button>
           <button data-act="tab-gp"><span>Global Map</span></button>
           <button data-act="zoomc" id="m-zoom"><span>Compact size</span></button>
         </div>
@@ -4086,6 +4096,7 @@ const TABS = ["s", "n", "x", "gm", "dem", "sm", "mc", "wl", "fdi", "gp"];
 function setTab(t) {
   tab = t; sel = null; closeMenus();
   TABS.forEach(id => { $("tab-" + id).setAttribute("aria-selected", id === t); $("p" + id).hidden = id !== t; });
+  if ($("mob-dock")) $("mob-dock").querySelectorAll("[data-mgo]").forEach(x => x.classList.toggle("on", x.dataset.mgo === t));
   render();
 }
 TABS.forEach(id => { $("tab-" + id).onclick = () => setTab(id); });
@@ -8220,7 +8231,7 @@ render();
   const setMax = v => { b.classList.toggle("max", v); try { localStorage.setItem(M, v ? "1" : ""); } catch (_) {} };
   try { if (localStorage.getItem(M)) b.classList.add("max"); } catch (_) {}
   const lp = $("loginp"), lb = $("login-b");
-  const lpOpen = v => { lp.hidden = !v; if (v) { const r = lb.getBoundingClientRect(); lp.style.left = Math.max(4, Math.min(r.left, innerWidth - 240)) + "px"; lp.style.top = (r.bottom + 4) + "px"; $("lp-u").focus(); } else lb.focus(); };
+  const lpOpen = v => { lp.hidden = !v; if (v) { const r = lb.getBoundingClientRect(); const lx = (r.width > 0 ? r.left : 16); const ly = (r.height > 0 ? r.bottom + 4 : 48); lp.style.left = Math.max(8, Math.min(lx, innerWidth - 252)) + "px"; lp.style.top = Math.max(8, Math.min(ly, innerHeight - 230)) + "px"; $("lp-u").focus(); } else lb.focus(); };
   $("lp-x").onclick = $("lp-c").onclick = () => lpOpen(false);
   window.setCurrentUser = n => { $("usr-n").textContent = n || "Guest"; };
   const setUser = (role, name, iso) => {
@@ -8437,7 +8448,7 @@ render();
   $("sm-mplay").onclick = () => { if (window._ecoMusic) window._ecoMusic.toggle(); };
   $("sm-mnext").onclick = () => { if (window._ecoMusic) window._ecoMusic.next(); };
   $("sm-login").onclick = () => { window.toggleStartMenu(false); if ($("login-b")) $("login-b").click(); };
-  $("sm-gm").onclick = () => { window.toggleStartMenu(false); if ($("gmicon")) $("gmicon").click(); };
+  $("sm-gm").onclick = () => { window.toggleStartMenu(false); if (typeof openGmPanel === "function") openGmPanel(); else if ($("gmicon")) $("gmicon").click(); };
   $("sm-about").onclick = () => { window.toggleStartMenu(false); const b = document.querySelector('[data-act="about"]'); if (b) b.click(); };
   smEl.addEventListener("click", e => {
     const g = e.target.closest("[data-sm-go]");
@@ -10591,7 +10602,7 @@ function openShocksModal() {
     if ($("shk-tlbl")) $("shk-tlbl").style.display = isC ? "" : "none";
     if ($("shk-targs")) $("shk-targs").style.display = isC ? "" : "none";
     if (isC) { el.innerHTML = "Applies targeted sanctions/shock: GDP growth, inflation, equities, trade &amp; FDI impact on chosen nations."; return; }
-    const cat = SHOCK_CATALOG[k];
+    const cat = SHOCK_CATALOG[k] || SHOCK_CATALOG.oil;
     const sample = ["USA","DEU","SAU","JPN","TUR","SU"].map(iso => {
       const r = cat.eval(iso, sev);
       return `<span class="shk-chip"><b>${iso}</b> GDP ${r.dg>=0?"+":""}${r.dg}%, Infl ${r.di>=0?"+":""}${r.di}%</span>`;
@@ -11610,10 +11621,14 @@ function handleGpDynEvent(d, v) {
 (function () {
   const bt = $("b-tools"), tp = $("tools-pop");
   if (bt && tp) {
-    bt.onclick = e => { e.stopPropagation(); tp.hidden = !tp.hidden; };
-    document.addEventListener("click", () => { if (tp) tp.hidden = true; });
+    bt.onclick = e => { e.stopPropagation(); tp.hidden = !tp.hidden; bt.setAttribute("aria-expanded", String(!tp.hidden)); };
+    tp.addEventListener("click", e => { e.stopPropagation(); });
+    document.addEventListener("click", () => { if (tp && !tp.hidden) { tp.hidden = true; bt.setAttribute("aria-expanded", "false"); } });
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && tp && !tp.hidden) { tp.hidden = true; bt.setAttribute("aria-expanded", "false"); } });
   }
-  if ($("b-shocks-m")) $("b-shocks-m").onclick = () => { if (tp) tp.hidden = true; openShocksModal(); };
+  if ($("b-cmp")) $("b-cmp").onclick = e => { e.stopPropagation(); if (tp) tp.hidden = true; window.openCompareModal(sel || undefined); };
+  if ($("b-shocks-m")) $("b-shocks-m").onclick = e => { e.stopPropagation(); if (tp) tp.hidden = true; openShocksModal(); };
+  if ($("b-log")) $("b-log").onclick = e => { e.stopPropagation(); if (tp) tp.hidden = true; window.openActivityLog(); };
   if ($("n-gdplk")) $("n-gdplk").onclick = () => {
     if (!GM) return;
     const L = ensureLocks(); L.gdp = !L.gdp; clearDynGrowthMemo();
