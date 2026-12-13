@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta id="vp-meta" name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, user-scalable=yes">
 <title>ECODOC</title>
-<!-- ECODOC v12 -->
+<!-- ECODOC v19 · Natural Earth 1:50m HD -->
 <meta name="description" content="ECODOC 2008 Global Economic Register — Vista Aero Glass, HD World Map, Pop-Out Leaderboards & GM Suite">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -2706,6 +2706,36 @@ body.dark .sf-pill.frz { background: rgba(112,68,14,0.72); border-color: rgba(24
 body.dark .sf-mini { background: rgba(20,76,54,0.6); border-color: rgba(66,204,142,0.42); color: #a7f3d0; }
 body.dark .sf-mini.frz { background: rgba(112,68,14,0.72); border-color: rgba(245,180,66,0.55); color: #fde68a; }
 
+
+.cpi-pill{display:inline-flex !important;align-items:center;gap:5px;padding:2px 8px !important;border-radius:10px;font-weight:700 !important;font-size:11.5px !important;width:auto !important;max-width:max-content;vertical-align:middle;background:var(--cp-bg);border:1px solid var(--cp-bd);color:var(--cp-fg) !important;font-variant-numeric:tabular-nums;line-height:1.25;white-space:nowrap}
+.cpi-dot{display:inline-block !important;width:7px !important;height:7px !important;border-radius:50%;background:var(--cp-dot);box-shadow:0 0 4px var(--cp-bd);flex:none}
+body.dark .cpi-pill{color:var(--cp-fgd) !important;background:var(--cp-bg)}
+#sim-sum{display:grid !important;grid-template-columns:repeat(auto-fit,minmax(145px,1fr)) !important;gap:6px !important;margin:6px 0 !important}
+#sim-sum .sc{padding:6px 9px !important;min-width:0}
+#sim-sum .sc b{display:block;font-size:10px !important;margin-bottom:2px}
+#sim-sum .sc > span{display:flex !important;align-items:center;gap:5px;flex-wrap:wrap;font-size:13.5px !important;font-weight:700}
+.sim-inputs{gap:5px 8px !important;padding:8px 10px !important}
+.sim-yby{margin:6px 0 8px;padding:9px 11px;border-radius:10px;background:linear-gradient(180deg,rgba(232,244,255,.88),rgba(214,232,250,.72));border:1px solid rgba(56,120,186,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.82)}
+body.dark .sim-yby{background:linear-gradient(180deg,rgba(20,38,62,.88),rgba(14,26,44,.9));border-color:rgba(92,156,220,.32);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.sim-yby-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.sim-yby-bar input[type=range]{flex:1;min-width:140px;accent-color:#1c74d4;cursor:pointer}
+.sim-yby-chips{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}
+.sim-ychip{padding:2px 7px;border-radius:6px;border:1px solid rgba(40,95,155,.32);background:rgba(255,255,255,.72);color:#14365c;font-size:11px;font-weight:600;cursor:pointer}
+.sim-ychip.on{background:linear-gradient(180deg,#3995f0,#1564bd);color:#fff;border-color:#0e4f9b;box-shadow:0 1px 4px rgba(18,90,175,.35)}
+body.dark .sim-ychip{background:rgba(255,255,255,.08);color:#c4ddf6;border-color:rgba(120,175,235,.28)}
+body.dark .sim-ychip.on{background:linear-gradient(180deg,#2f8ae6,#155bb0);color:#fff}
+.sim-ygrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px}
+.sim-yk{padding:6px 8px;border-radius:7px;background:rgba(255,255,255,.78);border:1px solid rgba(54,112,175,.22)}
+.sim-yk span{display:block;font-size:10.5px;color:#4a6684;margin-bottom:2px}
+.sim-yk b{font-size:13px;color:#0e2a4a}
+.sim-yk small{display:block;font-size:10.5px;margin-top:1px}
+body.dark .sim-yk{background:rgba(12,24,42,.72);border-color:rgba(100,158,220,.22)}
+body.dark .sim-yk span{color:#8eb0d4}
+body.dark .sim-yk b{color:#e6f2ff}
+#sim-tbl tbody tr{cursor:pointer}
+#sim-tbl tbody tr.sim-selrow{background:rgba(38,132,232,.18) !important;outline:1px solid rgba(38,132,232,.55)}
+body.dark #sim-tbl tbody tr.sim-selrow{background:rgba(56,148,248,.24) !important}
+
 </style>
 </head>
 <body>
@@ -3246,6 +3276,7 @@ body.dark .sf-mini.frz { background: rgba(112,68,14,0.72); border-color: rgba(24
           <option value="gro">GDP Growth Rate</option>
           <option value="inf">Inflation Rate</option>
           <option value="hdi">Human Development (HDI)</option>
+          <option value="cpi">Corruption Index (0–100)</option>
           <option value="bdg">Budget Balance (% GDP)</option>
         </select></label>
         <label for="mp-jump">Jump to nation:<select id="mp-jump" class="field"></select></label>
@@ -3343,6 +3374,7 @@ body.dark .sf-mini.frz { background: rgba(112,68,14,0.72); border-color: rgba(24
         <label>Trade Bal. (% GDP)<input id="sim-tb" class="field" type="number" step="0.2"></label>
         <label>Net FDI (% GDP)<input id="sim-fdi" class="field" type="number" step="0.1"></label>
         <label>Corp. Tax CIT (%)<input id="sim-cit" class="field" type="number" step="0.5"></label>
+        <label>Corruption (0-100)<input id="sim-cpi" class="field" type="number" min="0" max="100" step="1"></label>
         <label>Hypothetical Shock<select id="sim-shk" class="field"><option value="none" selected>None</option><option value="oil">Oil &amp; Gas Shock</option><option value="credit">Credit Crunch</option><option value="tech">Tech Boom</option><option value="food">Food Spike</option><option value="tradewar">Trade War</option></select></label>
         <label>Shock Year (+yrs)<input id="sim-shky" class="field" type="number" min="1" max="30" value="3"></label>
         <label>Shock Severity<select id="sim-shks" class="field"><option value="0.6">Mild (0.6x)</option><option value="1.0" selected>Moderate (1.0x)</option><option value="1.6">Severe (1.6x)</option></select></label>
@@ -3354,8 +3386,23 @@ body.dark .sf-mini.frz { background: rgba(112,68,14,0.72); border-color: rgba(24
         <span class="muted" style="margin-left:auto;font-size:11.5px">Uses live ECODOC credit ratings, debt spreads, Okun unemployment &amp; FX reserve formulas.</span>
       </div>
       <div class="sum accented" id="sim-sum"></div>
+      <div class="sim-yby" id="sim-yby">
+        <div class="sim-yby-bar">
+          <b>Year-by-Year Inspector:</b>
+          <button type="button" class="btn sm" id="sim-yprev">&#9664; Prev</button>
+          <input type="range" id="sim-ysl" min="0" max="15" value="0" step="1" aria-label="Select simulated year">
+          <button type="button" class="btn sm" id="sim-ynext">Next &#9654;</button>
+          <span id="sim-ytag" class="pill" style="font-weight:700">FY 2008</span>
+        </div>
+        <div class="sim-yby-chips" id="sim-ychips"></div>
+        <div class="sim-ygrid" id="sim-ycard"></div>
+      </div>
       <div class="sim-charts" id="sim-charts"></div>
-      <div class="lv" style="max-height:240px;overflow:auto"><table id="sim-tbl"></table></div>
+      <div style="font-weight:700;font-size:12px;margin:4px 0 4px;display:flex;justify-content:space-between;align-items:center">
+        <span>Full Year-by-Year Projection Schedule (click any year row to inspect above)</span>
+        <span class="muted" style="font-weight:400;font-size:11px" id="sim-tbl-cnt"></span>
+      </div>
+      <div class="lv" style="max-height:310px;overflow:auto"><table id="sim-tbl"></table></div>
     </div>
     <div class="cpop-foot"><span class="muted">100% controlled sandbox — zero changes saved to live ECODOC or Supabase.</span><button type="button" class="btn def" id="sim-ok">Close</button></div>
   </div>
@@ -3467,6 +3514,107 @@ function budgetOf(iso, y) { if (y <= BASE) { const o = ovGet("budg", iso, BASE);
 const hdiTone = h => h >= 0.8 ? "g" : h >= 0.7 ? "b" : h >= 0.55 ? "o" : "r";
 const unempTone = u => u <= 5.5 ? "g" : u <= 10 ? "o" : "r";
 const hdiTier = h => h >= 0.8 ? "Very High" : h >= 0.7 ? "High" : h >= 0.55 ? "Medium" : "Low";
+/* 2008 Corruption Perceptions Index (0 = Extreme Corruption .. 100 = Very Clean; IRL TI 2008 x10, USSR = 34 cronyist socialist market under Nursultan) */
+const CPI08 = {
+  "USA":73,"SU":34,"DEU":80,"JPN":74,"GBR":81,"FRA":71,"ITA":48,"CHN":44,"ESP":65,"IND":36,
+  "CAN":87,"TUR":63,"BRA":35,"MEX":36,"AUS":87,"NLD":89,"KOR":56,"IRN":32,"IRQ":52,"CHE":90,
+  "SWE":93,"BEL":73,"NOR":79,"YUG":56,"POL":46,"SAU":35,"ROU":42,"ARG":29,"GRC":47,"DNK":93,
+  "VEN":19,"THA":35,"ZAF":49,"FIN":90,"IRL":77,"PRT":61,"ARE":59,"COL":38,"MYS":51,"BGR":40,
+  "NGA":27,"ISR":60,"PHL":23,"CHL":69,"DZA":32,"HUN":51,"KWT":43,"EAF":43,"NZL":93,"SVK":50,
+  "EGY":28,"QAT":65,"VNM":27,"PER":36,"MAR":35,"AGO":19,"LBY":26,"SYR":21,"ECU":20,"OMN":55,
+  "LUX":83,"CUB":43,"SDN":16,"LTU":46,"DOM":30,"TUN":44,"LKA":32,"GTM":31,"LVA":50,"MMR":13,
+  "CRI":51,"URY":69,"LBN":30,"GHA":39,"TTO":36,"ETH":26,"BHR":54,"EST":66,"PAN":34,"CIV":20,
+  "CMR":23,"SLV":39,"COD":17,"PRY":24,"GNQ":17,"ZMB":28,"ISL":89,"BOL":30,"GAB":31,"HND":26,
+  "JAM":31,"SEN":34,"ALB":34,"NPL":27,"COG":19,"MOZ":26,"BWA":58,"KHM":18,"AFG":15,"MUS":55,
+  "MDG":34,"MLI":31,"NAM":45,"NIC":25,"TCD":16,"BFA":35,"BEN":31,"HTI":14,"MNG":30,"LAO":20,
+  "NER":28,"MWI":28,"GIN":16,"ZWE":18,"MRT":28,"FJI":36,"SUR":36,"SWZ":36,"TGO":27,"SLE":19,
+  "CAF":20,"LSO":32,"ERI":26,"BLZ":30,"BTN":52,"LBR":24,"DJI":30,"GMB":19,"GNB":19
+};
+function cpiOf(iso, y = S.year) {
+  const b0 = CPI08[iso] != null ? CPI08[iso] : 45;
+  if (y <= BASE) { const o = ovGet("cpi", iso, BASE); return o != null ? Math.max(0, Math.min(100, +o)) : b0; }
+  const o = ovGet("cpi", iso, y);
+  if (o != null) return Math.max(0, Math.min(100, +o));
+  const prev = cpiOf(iso, y - 1);
+  if (typeof isStatFrozen === "function" && isStatFrozen(iso, "cpi")) return prev;
+  const h = typeof hdiOf === "function" ? hdiOf(iso, y - 1) : 0.7;
+  const inf = typeof baseRateOf === "function" ? baseRateOf(iso, y - 1) : 3.5;
+  const g = typeof baseGrowthOf === "function" ? baseGrowthOf(iso, y - 1) : 2.5;
+  let drift = 0;
+  if (h >= 0.85 && inf <= 4.5) drift += 0.18;
+  else if (h < 0.55) drift -= 0.10;
+  if (inf > 14) drift -= 0.45;
+  else if (g >= 4.0 && inf <= 6.0) drift += 0.15;
+  if (g < -2.0) drift -= 0.25;
+  return +Math.max(5, Math.min(98, prev + Math.max(-0.6, Math.min(0.45, drift)))).toFixed(1);
+}
+/* Smooth continuous color-shade gradient: Deep Crimson (0) -> Red -> Orange -> Amber -> Yellow -> Lime -> Emerald (100) */
+const CPI_STOPS = [
+  [0,   [138, 16, 30]],
+  [18,  [188, 28, 36]],
+  [34,  [226, 74, 28]],
+  [48,  [238, 134, 20]],
+  [60,  [218, 178, 18]],
+  [74,  [124, 178, 32]],
+  [86,  [38, 158, 72]],
+  [100, [14, 118, 62]]
+];
+function cpiRgb(score) {
+  const s = Math.max(0, Math.min(100, +score || 0));
+  for (let i = 0; i < CPI_STOPS.length - 1; i++) {
+    const [a, ca] = CPI_STOPS[i], [b, cb] = CPI_STOPS[i + 1];
+    if (s <= b) {
+      const t = (s - a) / Math.max(1e-6, b - a);
+      return [
+        Math.round(ca[0] + (cb[0] - ca[0]) * t),
+        Math.round(ca[1] + (cb[1] - ca[1]) * t),
+        Math.round(ca[2] + (cb[2] - ca[2]) * t)
+      ];
+    }
+  }
+  return CPI_STOPS[CPI_STOPS.length - 1][1];
+}
+function cpiHex(score) {
+  const [r, g, b] = cpiRgb(score);
+  return "#" + [r, g, b].map(x => x.toString(16).padStart(2, "0")).join("");
+}
+function cpiTier(score) {
+  const s = +score || 0;
+  if (s >= 80) return "Very Clean";
+  if (s >= 65) return "Clean";
+  if (s >= 50) return "Moderate";
+  if (s >= 35) return "Elevated Corruption";
+  if (s >= 22) return "High Corruption";
+  return "Severe Corruption";
+}
+function cpiTaxMult(score) {
+  const s = Math.max(0, Math.min(100, +score || 0));
+  if (s < 60) return Math.max(0.80, 1 - (60 - s) * 0.0036); // up to -18% revenue leakage at severe corruption
+  return Math.min(1.06, 1 + (s - 60) * 0.0017);              // up to +6.0% clean-governance compliance dividend
+}
+function cpiCreditCapIdx(score) {
+  const s = Math.max(0, Math.min(100, +score || 0));
+  if (s < 20) return creditIdxOf("B+");
+  if (s < 30) return creditIdxOf("BB+");
+  if (s < 40) return creditIdxOf("BBB+");
+  if (s < 52) return creditIdxOf("A+");
+  if (s < 65) return creditIdxOf("AA");
+  return 0; // Uncapped (up to AAA+)
+}
+function cpiPillHtml(score, extraTitle = "") {
+  const s = Math.max(0, Math.min(100, +score || 0));
+  const [r, g, b] = cpiRgb(s);
+  const bg = `rgba(${r},${g},${b},0.17)`;
+  const bd = `rgba(${r},${g},${b},0.52)`;
+  const dk = `rgb(${Math.round(r*0.62)},${Math.round(g*0.62)},${Math.round(b*0.62)})`;
+  const lt = `rgb(${Math.min(255,Math.round(r*0.72+95))},${Math.min(255,Math.round(g*0.72+95))},${Math.min(255,Math.round(b*0.72+95))})`;
+  const taxPct = ((cpiTaxMult(s) - 1) * 100);
+  const capIdx = cpiCreditCapIdx(s);
+  const capTxt = capIdx === 0 ? "Uncapped (AAA+)" : "Capped at " + (typeof TIERS0 !== "undefined" && TIERS0[capIdx] ? TIERS0[capIdx][0] : "");
+  const tip = `Corruption Index ${s.toFixed(0)}/100 (${cpiTier(s)}) · Tax Eff: ${taxPct >= 0 ? "+" : ""}${taxPct.toFixed(1)}% · Credit Ceiling: ${capTxt}${extraTitle ? " · " + extraTitle : ""}`;
+  return `<span class="cpi-pill" style="--cp-bg:${bg};--cp-bd:${bd};--cp-fg:${dk};--cp-fgd:${lt};--cp-dot:rgb(${r},${g},${b})" title="${esc(tip)}"><i class="cpi-dot"></i>${Math.round(s)}</span>`;
+}
+
 
 const CBY = Object.fromEntries(CUR.map(c => [c.code, c]));
 const NBY = Object.fromEntries(NAT.map(n => [n.iso, n]));
@@ -3494,7 +3642,7 @@ function applyIsoRenameInMemory(oldIso, newIso) {
   n.iso = newIso;
   delete NBY[oldIso]; NBY[newIso] = n;
   remapKey(POP, oldIso, newIso); remapKey(GR08, oldIso, newIso); remapKey(PLI, oldIso, newIso);
-  remapKey(HDI08, oldIso, newIso); remapKey(UNEMP08, oldIso, newIso); remapKey(BUDGET08, oldIso, newIso);
+  remapKey(HDI08, oldIso, newIso); remapKey(UNEMP08, oldIso, newIso); remapKey(BUDGET08, oldIso, newIso); remapKey(CPI08, oldIso, newIso);
   remapKey(EMBED, oldIso, newIso); remapKey(TRADE, oldIso, newIso); remapKey(DET, oldIso, newIso);
   remapKey(MKT, oldIso, newIso); remapKey(SMCO, oldIso, newIso); remapKey(SMX, oldIso, newIso);
   remapKey(DEFIDX, oldIso, newIso); remapKey(MISC_IDX, oldIso, newIso);
@@ -3590,6 +3738,7 @@ function syncCustomEntities() {
     POP[r.iso] = [n.pop, n.popg]; GR08[r.iso] = isFinite(+r.gdpg) ? +r.gdpg : 3;
     PLI[r.iso] = isFinite(+r.pli) && +r.pli > 0 ? +r.pli : 0.65;
     HDI08[r.iso] = isFinite(+r.hdi) ? +r.hdi : 0.7;
+    CPI08[r.iso] = isFinite(+r.cpi) ? Math.max(0, Math.min(100, +r.cpi)) : 45;
     UNEMP08[r.iso] = isFinite(+r.unemp) ? +r.unemp : 6;
     BUDGET08[r.iso] = isFinite(+r.budg) ? +r.budg : -2;
     if (!TRADE[r.iso]) TRADE[r.iso] = { X: {}, M: {}, P: [], pyr: String(BASE), S: { X: [], M: [] }, syr: String(BASE), yr: { X: String(BASE), M: String(BASE) } };
@@ -3713,7 +3862,7 @@ function compute() {
     const pppd = (PLI[n.iso] || 1) * c.ratio;           // PPP deflator: local currency per international $ (US$ basis)
     const defl = deflOf(n, y);                        // GDP deflator, 100 in 2008 for every nation
     const real = nom / defl * 100;                   // real GDP = nominal GDP / deflator x 100
-    return { ...n, pli: PLI[n.iso] || 1, ppp: nomLocal / pppd, pppd, gdpg: growthOf(n.iso, y), rate: rateOf(n.iso, y), ratio: c.ratio, defl, nomLocal, real, nom, market: c.market, pop: popLevel(n.iso, y), popg: popgOf(n.iso, y), hdi: hdiOf(n.iso, y), unemp: unempOf(n.iso, y), budg: budgetOf(n.iso, y) };
+    return { ...n, pli: PLI[n.iso] || 1, ppp: nomLocal / pppd, pppd, gdpg: growthOf(n.iso, y), rate: rateOf(n.iso, y), ratio: c.ratio, defl, nomLocal, real, nom, market: c.market, pop: popLevel(n.iso, y), popg: popgOf(n.iso, y), hdi: hdiOf(n.iso, y), cpi: cpiOf(n.iso, y), unemp: unempOf(n.iso, y), budg: budgetOf(n.iso, y) };
   });
   return { cur, nat };
 }
@@ -3768,6 +3917,7 @@ const NCOLS = [
   { k: "pop", l: "Population (millions)", lf: "Population", r: 1 },
   { k: "popg", l: "Population Growth Rate", r: 1 },
   { k: "hdi", l: "HDI", r: 1, tip: "Human Development Index (0.000 to 1.000): Very High >= 0.800, High >= 0.700, Medium >= 0.550, Low < 0.550." },
+  { k: "cpi", l: "Corruption", r: 1, tip: "Corruption Index (0 = severe corruption to 100 = very clean). Caps automatic credit ratings, drives tax revenue leakage vs clean-governance bonuses, sovereign borrowing spreads, FDI attractiveness & growth." },
   { k: "unemp", l: "Unemployment", r: 1, tip: "Unemployment rate (% of labor force)." },
   { k: "budg", l: "Budget Balance", r: 1, tip: "Government fiscal balance as % of nominal GDP (surplus / deficit)." },
   { k: "rate", l: "Inflation Rate", r: 1 },
@@ -3781,7 +3931,7 @@ const NCOLS = [
   { k: "credit", l: "Credit Rating", tip: "Set by the Game Master in the GM Panel." },
   { k: "player", l: "Player", tip: "Whether a player runs this nation. Set by the Game Master in the GM Panel." }
 ];
-const NGET = { name: n => n.name, cur: n => n.cur, gdp: n => n.nom, gdpcap: n => n.nom * 1e3 / n.pop, gdpl: n => n.nomLocal, real: n => n.real, gdpg: n => n.gdpg, ppp: n => n.ppp, pppd: n => n.pppd, pop: n => n.pop, popg: n => n.popg, hdi: n => n.hdi, unemp: n => n.unemp, budg: n => { const f = fxT(n.iso); if (f.active) return f.net / (n.nom * 1e9) * 100; return BLANK_FISCAL.has(n.iso) ? -9999 : n.budg; }, rate: n => n.rate, defl: n => n.defl, exp: n => fxT(n.iso).X, rev: n => fxT(n.iso).R, net: n => { const f = fxT(n.iso); if (f.active) return f.net; return BLANK_FISCAL.has(n.iso) ? -1e18 : (n.budg / 100 * n.nom * 1e9); }, code: n => n.iso, debt: n => debtOf(n.iso), debtgdp: n => debtGdp(n), treasury: n => treasuryOf(n.iso), player: n => S.pl[n.iso] ? 1 : 0, credit: n => TIERS0.findIndex(t => t[0] === creditOf(n.iso)) };
+const NGET = { name: n => n.name, cur: n => n.cur, gdp: n => n.nom, gdpcap: n => n.nom * 1e3 / n.pop, gdpl: n => n.nomLocal, real: n => n.real, gdpg: n => n.gdpg, ppp: n => n.ppp, pppd: n => n.pppd, pop: n => n.pop, popg: n => n.popg, hdi: n => n.hdi, cpi: n => n.cpi, unemp: n => n.unemp, budg: n => { const f = fxT(n.iso); if (f.active) return f.net / (n.nom * 1e9) * 100; return BLANK_FISCAL.has(n.iso) ? -9999 : n.budg; }, rate: n => n.rate, defl: n => n.defl, exp: n => fxT(n.iso).X, rev: n => fxT(n.iso).R, net: n => { const f = fxT(n.iso); if (f.active) return f.net; return BLANK_FISCAL.has(n.iso) ? -1e18 : (n.budg / 100 * n.nom * 1e9); }, code: n => n.iso, debt: n => debtOf(n.iso), debtgdp: n => debtGdp(n), treasury: n => treasuryOf(n.iso), player: n => S.pl[n.iso] ? 1 : 0, credit: n => TIERS0.findIndex(t => t[0] === creditOf(n.iso)) };
 
 /* Trend arrows, stock-market style: direction = sign of the figure, colour = health. */
 const sgn = x => x > 0 ? 1 : x < 0 ? -1 : 0;
@@ -3815,6 +3965,7 @@ const CELL = {
   pop: (n, e) => arrow(sgn(n.popg), growthTone(n.popg)) + (e ? gin("pop", n, fv("pop", n.pop, 4)) : fullNums ? f0.format(Math.round(n.pop * 1e6)) : fmtPop(n.pop)),
   popg: (n, e) => e ? arrow(sgn(n.popg), growthTone(n.popg)) + gin("popg", n, +n.popg.toFixed(3)) + "%" : tonePill(sgn(n.popg), growthTone(n.popg), f2.format(n.popg) + "%"),
   hdi: (n, e) => e ? gin("hdi", n, n.hdi.toFixed(3)) : `<span class="tpill tp-${hdiTone(n.hdi)}" title="${hdiTier(n.hdi)} human development">${n.hdi.toFixed(3)}</span>`,
+  cpi: (n, e) => e ? `<span style="display:inline-flex;align-items:center;gap:4px">${cpiPillHtml(n.cpi)}${gin("cpi", n, Math.round(n.cpi))}</span>` : cpiPillHtml(n.cpi),
   unemp: (n, e) => e ? gin("unemp", n, +n.unemp.toFixed(2)) + "%" : `<span class="tpill tp-${unempTone(n.unemp)}">${f2.format(n.unemp)}%</span>`,
   budg: (n, e) => { const f = fxT(n.iso); if (!f.active && BLANK_FISCAL.has(n.iso)) return DASH; const b = f.active ? (f.net / (n.nom * 1e9) * 100) : n.budg, d = b / 100 * n.nom; const tip = (d >= 0 ? "+$" : "-$") + f2.format(Math.abs(d)) + "B " + (d >= 0 ? "Surplus" : "Deficit") + (f.active ? " (bound to Fiscal Accounts)" : ""); return e && !f.active ? gin("budg", n, +b.toFixed(2)) + "%" : `<span class="tpill tp-${b >= 0 ? "g" : b >= -3 ? "o" : "r"}" title="${tip}">${arrow(sgn(b), b >= 0 ? "g" : b >= -3 ? "o" : "r")}${b > 0 ? "+" : ""}${f2.format(b)}%</span>`; },
   gdpg: (n, edit) => edit ? arrow(sgn(n.gdpg), growthTone(n.gdpg)) + gin("g", n, +n.gdpg.toFixed(3)) + "%" : tonePill(sgn(n.gdpg), growthTone(n.gdpg), f2.format(n.gdpg) + "%"),
@@ -5663,6 +5814,7 @@ function natEdit(iso, k, v) {
   else if (k === "debt" && v >= 0) S.debt[iso] = v * 1e9 - (nxr(iso).gadj || 0) - dtOf(iso).reduce((t, d) => t + dtAmt(d), 0) - ilOwed(iso);
   else if (k === "treasury") nxw(iso).treasury = v * 1e9 - (nxr(iso).tadj || 0);
   else if (k === "hdi" && v >= 0 && v <= 1) ovSet("hdi", iso, yy, Math.round(v * 1000) / 1000);
+  else if (k === "cpi" && v >= 0 && v <= 100) { ovSet("cpi", iso, yy, Math.round(v * 10) / 10); if (typeof clearDynGrowthMemo === "function") clearDynGrowthMemo(); if (typeof fxClear === "function") fxClear(); }
   else if (k === "unemp" && v >= 0 && v <= 100) ovSet("unemp", iso, yy, Math.round(v * 100) / 100);
   else if (k === "budg" && v >= -100 && v <= 100) ovSet("budg", iso, yy, Math.round(v * 100) / 100);
   else if (k === "pli" && v > 0 && v <= 10) { PLI[iso] = +v.toFixed(4); (S.pli ||= {})[iso] = PLI[iso]; }
@@ -6218,6 +6370,22 @@ function fxBuild(iso, depth = 0) {
   rev.forEach(r => { r.cat = (x.rcat && x.rcat[r.id]) || r.dcat || "Uncategorised"; });
   const active = rev.length > 0 || exp.length > 0;
   if (active) exp.unshift({ id: "debt", label: "Interest payments", amount: interestOf(iso), cat: "Debt", def: "Debt", locked: true, debt: true });
+  if (rev.length > 0 && typeof cpiOf === "function" && typeof cpiTaxMult === "function") {
+    const cNow = cpiOf(iso, S.year), cBase = CPI08[iso] != null ? CPI08[iso] : 45;
+    const relMult = cpiTaxMult(cNow) / Math.max(0.5, cpiTaxMult(cBase));
+    if (Math.abs(relMult - 1) > 0.0005) {
+      const baseR = rev.reduce((s, r) => s + r.value, 0);
+      const cpiDelta = baseR * (relMult - 1);
+      rev.push({
+        id: "cpi:eff",
+        name: cpiDelta < 0 ? "Corruption Tax Revenue Leakage (CPI " + Math.round(cNow) + ")" : "Clean Governance Tax Compliance Dividend (CPI " + Math.round(cNow) + ")",
+        value: cpiDelta,
+        tax: null,
+        cat: "Governance & Corruption",
+        dcat: "Governance & Corruption"
+      });
+    }
+  }
   const R = rev.reduce((s, r) => s + r.value, 0), X = exp.reduce((s, r) => s + r.amount, 0);
   const out = { rev, exp, R, X, net: R - X, active }; FXC.set(key, out); return out;
 }
@@ -6383,7 +6551,7 @@ function nwRender(iso) {
   const a = NW[iso], n = E.by[iso], x = nxr(iso), can = canEdit(iso), who = GM ? "Game Master" : USER.role === "player" && USER.iso === iso ? USER.name : null;
   const cr = creditOf(iso), dg = debtGdp(n);
   a.title.textContent = n.name + " (" + iso + ") - National File"; a.task.querySelector("span").textContent = n.name;
-  a.head.innerHTML = `${flagHtml(n.iso, "sm")} <b class="nh">${esc(n.name)}</b> <span class="code">${iso}</span> <span class="muted">${esc(CBY[n.cur].name)}</span> <span class="pill">HDI: <b class="t-${hdiTone(n.hdi)}">${n.hdi.toFixed(3)}</b></span> <span class="pill">Credit: <b class="t-${creditTone(cr)}">${cr}</b></span> <span class="pill">Debt to GDP: <b class="t-${debtTone(dg)}">${f1.format(dg)}%</b></span> ${S.pl[iso] ? '<span class="pill">Player nation</span> ' : ""}<span class="pill ${can ? "okp" : ""}">${can ? "Editing allowed (" + esc(who) + ")" : "Read only"}</span>`;
+  a.head.innerHTML = `${flagHtml(n.iso, "sm")} <b class="nh">${esc(n.name)}</b> <span class="code">${iso}</span> <span class="muted">${esc(CBY[n.cur].name)}</span> <span class="pill">HDI: <b class="t-${hdiTone(n.hdi)}">${n.hdi.toFixed(3)}</b></span> <span class="pill">CPI: ${cpiPillHtml(n.cpi)}</span> <span class="pill">Credit: <b class="t-${creditTone(cr)}">${cr}</b></span> <span class="pill">Debt to GDP: <b class="t-${debtTone(dg)}">${f1.format(dg)}%</b></span> ${S.pl[iso] ? '<span class="pill">Player nation</span> ' : ""}<span class="pill ${can ? "okp" : ""}">${can ? "Editing allowed (" + esc(who) + ")" : "Read only"}</span>`;
   a.el.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", b.dataset.k === a.tab));
   const top = a.body.scrollTop, sl = [...a.body.querySelectorAll(".brd,.lv")].map(e => e.scrollLeft);
   const note = can ? "" : `<div class="tip">Only the Game Master or a player logged in as ${esc(n.name)} can change this file. Everything is visible to everyone.</div>`;
@@ -6422,6 +6590,8 @@ function nwEco(iso, n, x) {
     R("Market exchange rate (per US$)", { op: "nat", k: "mktfx" }, +n.market.toPrecision(6), GM),
     `<tr><th>Assigned currency</th><td class="r">${GM ? fSel({ op: "ncur" }, CUR.slice().sort((a, b) => a.code.localeCompare(b.code)).map(c => [c.code, c.code + " — " + c.name]), n.cur, true) : esc(n.cur)}</td></tr>`,
     R("HDI (0.000 - 1.000)", { op: "nat", k: "hdi" }, +n.hdi.toFixed(3), GM),
+    R("Corruption Index (0-100)", { op: "nat", k: "cpi" }, +n.cpi.toFixed(1), GM),
+    `<tr><th>Governance Effect (CPI)</th><td class="r">${cpiPillHtml(n.cpi)} <span class="muted" style="font-size:11px">Tax ${((cpiTaxMult(n.cpi)-1)*100)>=0?"+":""}${((cpiTaxMult(n.cpi)-1)*100).toFixed(1)}% &middot; Cap ${cpiCreditCapIdx(n.cpi)===0?"AAA+":TIERS0[cpiCreditCapIdx(n.cpi)][0]}</span></td></tr>`,
     R("Unemployment rate", { op: "nat", k: "unemp" }, +n.unemp.toFixed(2), GM, "%"),
     R("Budget balance (% GDP)", { op: "nat", k: "budg" }, +n.budg.toFixed(2), GM, "%"),
     `<tr><th>Currency regime</th><td class="r"><input class="rate rg" list="regdl" data-op="reg" data-k="regime" value="${esc(E.cur[n.cur].regime)}" maxlength="40"${dis(canEdit(iso))}></td></tr>`,
@@ -6684,7 +6854,7 @@ function nwFis(iso, n, x, can, a) {
     <p class="muted">Revenues tether to immutable 2008 base GDP via <b>real GDP growth minus inflation</b> (<code>rev_index</code>). Reactive expenditures adjust each year using <b>last year's inflation × pass-through rate</b> plus a <b>counter-cyclical boost during GDP contractions</b> or <b>moderate elasticity during expansions</b> (<code>exp_index</code>). All settings &amp; formula tokens export cleanly in JSON.</p></fieldset>`;
   const taxes = (x.taxes || []).map(t => `<div class="fcard${t.disabled ? " off" : ""}"><div class="fch">${fIn({ op: "taxname", id: t.id }, t.name, can, "bn")}<label><input type="checkbox" data-op="taxoff" data-id="${t.id}"${t.disabled ? "" : " checked"}${dis(can)}> on</label><label title="Multiply this revenue formula by the automatic real-growth-minus-inflation Revenue Index"><input type="checkbox" data-op="taxidx" data-id="${t.id}"${t.idx ? " checked" : ""}${dis(can)}> tether</label><label>charged to ${fSel({ op: "taxto", id: t.id }, [["", "Domestic tax"]].concat(natOpts(iso)), t.charged_to || "", can)}</label><b>${money(fx.rev.find(r => r.id === t.id)?.value || 0)}</b>${fBtn({ op: "taxdel", id: t.id }, "Delete", can)}</div>${blocks(iso, "t:" + t.id, t.tokens, can)}</div>`).join("") || '<p class="muted">No revenue mechanisms yet. Add one below or click <b>Seed 2008 baseline budget</b> above.</p>';
   const mand = GM || (x.mand || []).length ? `<fieldset><legend>Mandated spending (set by the Game Master)</legend>${(x.mand || []).map(f => `<div class="fcard${f.disabled ? " off" : ""}"><div class="fch">${fIn({ op: "mdname", id: f.id }, f.name, GM, "bn")}<label><input type="checkbox" data-op="mdoff" data-id="${f.id}"${f.disabled ? "" : " checked"}${dis(GM)}> on</label><label>paid to ${fSel({ op: "mdto", id: f.id }, [["", "Spent at home"]].concat(natOpts(iso)), f.paid_to || "", GM)}</label><b>${money(fx.exp.find(l => l.id === "m:" + f.id)?.amount || 0)}</b>${fBtn({ op: "mddel", id: f.id }, "Delete", GM)}</div>${blocks(iso, "m:" + f.id, f.tokens, GM)}</div>`).join("") || '<p class="muted">None.</p>'}<div>${fBtn({ op: "mdadd" }, "+ Add mandated spending", GM)}</div></fieldset>` : "";
-  return `<div class="sum">${tile("Total revenue", fx.active ? money(fx.R) : "&mdash;")}${tile("Total expenditure", fx.active ? money(fx.X) : "&mdash;")}${tile(fx.net >= 0 ? "Net surplus" : "Net deficit", fx.active ? arrow(sgn(fx.net), fx.net >= 0 ? "g" : "r") + money(Math.abs(fx.net)) : "&mdash;")}${tile("Revenue to GDP", fx.active ? f1.format(fx.R / gdp * 100) + "%" : "&mdash;", "of " + money(gdp) + " nominal GDP")}</div>${(() => { const pj = fx.active ? fxProject(iso) : null; if (!pj || !pj.active) return ""; const ch = (a, b) => b ? (a >= b ? "+" : "") + f1.format((a / b - 1) * 100) + "% on " + S.year : ""; return `<div class="sum" title="Re-runs this nation's revenue and spending rules one year on, with this year's growth, inflation and rates carried over; it changes as you change the numbers.">${tile("Projected revenue, " + pj.year, money(pj.R), ch(pj.R, fx.R))}${tile("Projected expenditure, " + pj.year, money(pj.X), ch(pj.X, fx.X))}${tile(pj.net >= 0 ? "Projected surplus, " + pj.year : "Projected deficit, " + pj.year, arrow(sgn(pj.net), pj.net >= 0 ? "g" : "r") + money(Math.abs(pj.net)), "net income " + (pj.net >= 0 ? "+" : "-") + money(Math.abs(pj.net)))}</div><p class="muted">Projection for ${pj.year}: the same rules run one year on, with this year's growth and inflation carried over and current debt interest. It updates as you edit the numbers.</p>`; })()}
+  return `<div class="sum">${tile("Total revenue", fx.active ? money(fx.R) : "&mdash;")}${tile("Total expenditure", fx.active ? money(fx.X) : "&mdash;")}${tile(fx.net >= 0 ? "Net surplus" : "Net deficit", fx.active ? arrow(sgn(fx.net), fx.net >= 0 ? "g" : "r") + money(Math.abs(fx.net)) : "&mdash;")}${tile("Revenue to GDP", fx.active ? f1.format(fx.R / gdp * 100) + "%" : "&mdash;", "of " + money(gdp) + " nominal GDP")}${tile("Corruption / Tax Efficiency", cpiPillHtml(n.cpi), ((cpiTaxMult(n.cpi)-1)*100 >= 0 ? "+" : "") + ((cpiTaxMult(n.cpi)-1)*100).toFixed(1) + "% vs neutral · " + cpiTier(n.cpi))}</div>${(() => { const pj = fx.active ? fxProject(iso) : null; if (!pj || !pj.active) return ""; const ch = (a, b) => b ? (a >= b ? "+" : "") + f1.format((a / b - 1) * 100) + "% on " + S.year : ""; return `<div class="sum" title="Re-runs this nation's revenue and spending rules one year on, with this year's growth, inflation and rates carried over; it changes as you change the numbers.">${tile("Projected revenue, " + pj.year, money(pj.R), ch(pj.R, fx.R))}${tile("Projected expenditure, " + pj.year, money(pj.X), ch(pj.X, fx.X))}${tile(pj.net >= 0 ? "Projected surplus, " + pj.year : "Projected deficit, " + pj.year, arrow(sgn(pj.net), pj.net >= 0 ? "g" : "r") + money(Math.abs(pj.net)), "net income " + (pj.net >= 0 ? "+" : "-") + money(Math.abs(pj.net)))}</div><p class="muted">Projection for ${pj.year}: the same rules run one year on, with this year's growth and inflation carried over and current debt interest. It updates as you edit the numbers.</p>`; })()}
   ${(() => {
     const mx = Math.max(1, fx.R, fx.X);
     const rw = (fx.R / mx * 100).toFixed(1), xw = (fx.X / mx * 100).toFixed(1);
@@ -7677,13 +7847,13 @@ function flagHtml(iso, sz = "") {
 }
 
 /* ---------- INTERACTIVE VISTA AERO WORLD MAP (1024x512 exact borders) ---------- */
-const MAP_W = 1024, MAP_H = 512;
+const MAP_W = 1440, MAP_H = 720;
 const MAP_ISOS0 = ["USA","SU","DEU","JPN","GBR","FRA","CHN","ESP","IND","CAN","TUR","BRA","ITA","MEX","AUS","NLD","KOR","IRN","IRQ","CHE","SWE","BEL","NOR","YUG","POL","SAU","ROU","ARG","GRC","DNK","VEN","THA","ZAF","FIN","IRL","PRT","ARE","COL","MYS","BGR","NGA","ISR","PHL","CHL","DZA","HUN","KWT","EAF","NZL","SVK","EGY","QAT","VNM","PER","MAR","AGO","LBY","SYR","ECU","OMN","LUX","CUB","SDN","LTU","DOM","TUN","LKA","GTM","LVA","MMR","CRI","URY","LBN","GHA","TTO","ETH","BHR","EST","PAN","CIV","CMR","SLV","COD","PRY","GNQ","ZMB","ISL","BOL","GAB","HND","JAM","SEN","ALB","NPL","COG","MOZ","BWA","KHM","AFG","MUS","MDG","MLI","NAM","NIC","TCD","BFA","BEN","HTI","MNG","LAO","NER","MWI","GIN","ZWE","MRT","FJI","SUR","SWZ","TGO","SLE","CAF","LSO","ERI","BLZ","BTN","LBR","DJI","GMB","GNB"];
-const MAP_CENTERS0 = {"USA":[233,145,8606],"SU":[631,96,30231],"DEU":[544,106,803],"JPN":[905,153,546],"GBR":[506,103,1025],"FRA":[518,122,644],"CHN":[810,156,7603],"ESP":[500,141,472],"IND":[736,192,3161],"CAN":[210,96,14180],"TUR":[612,144,719],"BRA":[364,285,5834],"ITA":[546,132,384],"MEX":[221,189,1582],"AUS":[893,327,6978],"NLD":[528,107,31],"KOR":[875,152,223],"IRN":[664,163,1313],"IRQ":[637,161,449],"CHE":[535,123,33],"SWE":[556,79,548],"BEL":[524,111,32],"NOR":[537,81,1024],"YUG":[567,130,203],"POL":[571,107,275],"SAU":[640,187,1424],"ROU":[583,125,243],"ARG":[327,355,2306],"GRC":[574,144,65],"DNK":[538,95,6118],"VEN":[323,234,661],"THA":[795,203,413],"ZAF":[581,338,1581],"FIN":[587,75,580],"IRL":[488,105,99],"PRT":[489,143,93],"ARE":[665,188,76],"COL":[303,244,785],"MYS":[802,243,282],"BGR":[582,135,170],"NGA":[534,228,633],"ISR":[610,167,13],"PHL":[856,209,240],"CHL":[310,341,844],"DZA":[519,176,1744],"HUN":[572,122,201],"KWT":[648,172,12],"EAF":[620,254,1147],"NZL":[998,378,365],"SVK":[568,116,47],"EGY":[597,180,791],"QAT":[657,184,12],"VNM":[812,194,289],"PER":[297,284,888],"MAR":[494,164,581],"AGO":[561,291,857],"LBY":[561,179,1256],"SYR":[620,156,151],"ECU":[288,259,207],"OMN":[675,194,244],"LUX":[530,113,23],"CUB":[287,194,118],"SDN":[597,211,1731],"LTU":[580,98,72],"DOM":[312,202,2],"TUN":[539,159,123],"LKA":[741,233,35],"GTM":[254,211,70],"LVA":[584,94,96],"MMR":[786,186,512],"CRI":[271,227,54],"URY":[353,349,145],"LBN":[613,159,10],"GHA":[508,233,158],"TTO":[338,226,5],"ETH":[624,230,715],"BHR":[654,181,10],"EST":[584,88,69],"PAN":[282,234,106],"CIV":[496,234,223],"CMR":[547,238,308],"SLV":[260,217,28],"COD":[578,264,1558],"PRY":[345,322,282],"GNQ":[540,252,24],"ZMB":[581,292,600],"ISL":[458,70,251],"BOL":[328,303,741],"GAB":[545,258,152],"HND":[266,213,77],"JAM":[291,204,10],"SEN":[472,215,98],"ALB":[568,139,38],"NPL":[750,175,101],"COG":[556,258,240],"MOZ":[612,308,562],"BWA":[580,319,393],"KHM":[808,218,115],"AFG":[699,159,499],"MUS":[671,315,5],"MDG":[645,310,471],"MLI":[502,206,840],"NAM":[561,320,0],"NIC":[270,219,88],"TCD":[565,211,857],"BFA":[507,221,202],"BEN":[518,228,73],"HTI":[304,201,34],"MNG":[805,122,1523],"LAO":[802,197,147],"NER":[539,206,817],"MWI":[608,285,75],"GIN":[480,226,193],"ZWE":[599,306,279],"MRT":[482,197,739],"FJI":[907,305,18],"SUR":[352,243,107],"SWZ":[602,332,32],"TGO":[514,232,47],"SLE":[478,232,49],"CAF":[571,236,404],"LSO":[592,340,22],"ERI":[623,211,138],"BLZ":[260,208,32],"BTN":[769,178,32],"LBR":[484,237,66],"DJI":[633,222,22],"GMB":[463,215,61],"GNB":[468,222,29]};
-const MAP_RLE_B64 = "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AG3//////zgABv8CAAH/AgBi/+YAAf8IAET/DQAb//////87AAf/AgBk/+QAAv8DAEn/DQAa//////8+AAH/BQBp/98AF/8CADP/FAAW//////85AAL/AgAC/wUAUf8CAAH/BgAP/wEAAv/bABP/BAAB/wIAAf8BADH/FQAU//////85AF//BwAT/94AD/8LAC//FAAU//////80AGT/BQAC/wIAEv8BAAn/0wAQ/w8AD/8CABr/FAAg//////8oAGv/BgAL/wQADP/SABL/DAAK/wIAAv8BABX/BAAB/xYAIf//////JwCI/wIAAf/UABD/DQAD/wMAA/8HABL/GwAf//////8qAIv/1QAF/wgAAf8OAAH/BAAE/wMAFv8XABr//////zMAcv///woACv8DABf/BgAb//////9CAGP/AgAK/wMAA/8BAAP///8EAEH//////0YAcP8BAAv///8HACT/BwAN//////9MAHf///8EABr/GgAF//////9RAHf///8DAAL/BgAN//////96AG7///8NAA3//////3sAAf8DAFL/BgAJ////FgAG//////+KAE3/////////wAA4/wYAAv/////////QAAv/AgAl/////////9gAAv8iAAb///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////8Y";
+const MAP_CENTERS0 = {"USA":[328,204,18394],"SU":[992,128,57598],"DEU":[767,156,1382],"JPN":[1273,215,1261],"GBR":[712,144,2571],"FRA":[729,174,1354],"CHN":[1136,220,15073],"ESP":[705,199,943],"IND":[1034,272,6071],"CAN":[312,132,28216],"TUR":[860,204,1353],"BRA":[508,403,11255],"ITA":[770,189,637],"MEX":[308,263,3028],"AUS":[1256,460,13016],"NLD":[707,168,118],"KOR":[1229,206,454],"IRN":[937,230,2450],"IRQ":[890,229,851],"CHE":[752,172,108],"SWE":[782,110,1286],"BEL":[738,157,76],"NOR":[758,114,1835],"YUG":[795,183,525],"POL":[802,153,382],"SAU":[897,263,2706],"ROU":[822,175,500],"ARG":[459,502,4419],"GRC":[814,205,370],"DNK":[759,136,11463],"VEN":[454,331,1303],"THA":[1122,300,727],"ZAF":[816,476,2962],"FIN":[824,108,1075],"IRL":[686,147,184],"PRT":[688,202,240],"ARE":[936,264,130],"COL":[427,344,1509],"MYS":[1128,344,519],"BGR":[821,188,193],"NGA":[752,321,1201],"ISR":[860,234,60],"PHL":[1205,302,652],"CHL":[433,516,1614],"DZA":[730,247,3341],"HUN":[798,171,164],"KWT":[910,242,40],"EAF":[866,370,2278],"NZL":[1410,528,619],"SVK":[798,165,123],"EGY":[839,254,1576],"QAT":[924,258,24],"VNM":[1145,293,476],"PER":[422,397,1718],"MAR":[684,243,1102],"AGO":[789,408,1673],"LBY":[791,251,2359],"SYR":[874,219,310],"ECU":[402,365,403],"OMN":[944,277,488],"LUX":[744,161,12],"CUB":[403,273,221],"SDN":[840,304,3239],"LTU":[816,138,172],"DOM":[438,284,81],"TUN":[758,223,298],"LKA":[1042,329,110],"GTM":[358,296,167],"LVA":[819,132,150],"MMR":[1105,275,991],"CRI":[383,320,92],"URY":[495,490,308],"LBN":[863,224,27],"GHA":[714,328,322],"TTO":[475,318,17],"ETH":[878,325,1416],"BHR":[922,256,4],"EST":[821,125,156],"PAN":[400,326,137],"CIV":[697,329,402],"CMR":[771,335,663],"SLV":[364,305,42],"COD":[814,371,2854],"PRY":[486,453,629],"GNQ":[760,352,52],"ZMB":[830,413,1048],"ISL":[644,99,387],"BOL":[461,426,1520],"GAB":[767,362,378],"HND":[374,300,173],"JAM":[410,287,27],"SEN":[662,302,280],"ALB":[800,196,50],"NPL":[1056,247,265],"COG":[781,362,462],"MOZ":[862,429,1085],"BWA":[814,449,858],"KHM":[1139,309,289],"AFG":[983,225,1021],"MUS":[950,441,9],"MDG":[906,437,895],"MLI":[706,290,1610],"NAM":[790,450,0],"NIC":[380,308,168],"TCD":[795,298,1674],"BFA":[712,310,386],"BEN":[729,320,166],"HTI":[429,284,65],"MNG":[1132,172,3127],"LAO":[1134,285,373],"NER":[757,289,1619],"MWI":[856,414,153],"GIN":[677,318,316],"ZWE":[839,436,583],"MRT":[679,279,1466],"FJI":[1432,431,76],"SUR":[495,343,205],"SWZ":[846,466,36],"TGO":[723,325,104],"SLE":[672,325,117],"CAF":[802,333,844],"LSO":[832,478,61],"ERI":[875,298,213],"BLZ":[365,291,45],"BTN":[1081,250,77],"LBR":[683,334,143],"DJI":[890,313,41],"GMB":[658,306,34],"GNB":[659,312,71]};
+const MAP_RLE_B64 = "AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wBsHiAA/wD/AP8A/wD/AGseAgAIHgUAAx40AP8A/wD/AP8A1goMAAUKBQABCgkAAwoBAFgeHgACHjYA/wD/AP8A/wDCCgMAAQpEAEMeYAD/AP8A/wD/ALUKTQACCgEAOx5oAP8A/wD/AP8AogoKAAQKVgAWHgcAAh4CAAceCQAHHmUA/wD/AP8A/wCXCm4ACB4YAAEeCAACHhEABB5AAAYeDAAHHggABh4DAP8A/wD/AP8AgwpvAAkekwAEHgoABR4FAAgeDAD/AB4CBwD/AP8A/wBGCm4ADB6hAAMeBQAIHhYA/wASAgcADgIIAP8A/wD/ACoKCAAGCgIAAgpkAA4enwACHicA/wALAhEAjgIEAP8A/wCkCg8ABwpfAAkezwD6AgMADgIRAAUCBwAJAgYAYQIIAAYCDgD/AP8AoAoTAAYKKQACCiwACR7OAPMCCAABAggADAIUAAECDAABAgwANQIHADACFgD/AP8AmQodAAMKBQABChcAAwovAAcezwDvAhwACAIEAAMCBgAJAgwAAwICAHQCFgD/AP8AmAoeAAEKBQAECgoABAo3AAgezgCHFwMAARcHAAYXBQABFwUAVAIQAAgCCgABAgMAAQIWAHkCGAD/AP8AiwoGAAcKKAABCg8AAQoyAAwevwABHgoAgxcDAAQXJgAQFwoANAIKAAECCAADAgcABAIBAAECDAABAgUAfAIiAP8A/wCDCgYACAooAAEKPwAXHr8AbxcFAAEXCAACFwIAAxcJAAEXJABbAgYAHQIFAHwCJQD/AP8AhQoBAAsKXAACCgMAGh64AAIeAwByFxQAARcJAAEXIADHAgcAOQIiAP8A/wBqCgoAHQpXAAIKAQAeHrsAdxcTAAIXDAAEFxcAywICAEACGwAHAgcA/wD/AF4KEQAeCiQAAQoqABcexwB3FxQAARcTAAcXBgD/ABkCFwADAg4A/wD/AEYKAgAVChMABwoGAAsKUAARHskAeRcsABMXAgAEFwgA/wANAg0AAQIUAP8A/wA8CgwAEQoWAAQKDAAHCk4ABx7PAH4XAwABFyoAEBcEAP8AJAIWAP8A/wA2ChEAEQoWAAQKDwAHChQAAgoyAAkezwAGHgMAdxcPAAIXEQACFwkAAhcBAP8ANQIWAAICAwD/AP8ALAoCAAcKDAAYCgQABAoKAAQKDQALCgcAAQoGAAMKMQAKHs8ABx4DAHoXAgADFxkABhcLAP8AMAIPAAwCBwD/AP8AJgoXAA4KAQANCg8ABQoRABQKCAACCigADh7LAAEeBwABHgIAAx4CAHwXFAALFw8A/wArAgMA/wD/AD0KBAAGCgIAAwoNAA8KBQAKCgYAEgoOAAcKBQAHCikAHR7OAAQeAwB9FxMACRcOAP8AOgINAP8A/wAeChAACQoLABIKBQAiCgoACQoHAAYKKAAWHgUABx7IAAIeAwCBFxAACxcFAAEXBwD/AAUCAwAxAhEABAICAP8A/wATChAAKwoEAB8KBgATCgEABQomACAe1ACCFw0AyAIBAFUCAwAWAgYAEQITAAECBAABAgEA/wD/ABIKEwADCgcADwoFAB4KAgANChAACQo0ABoe1ACHFwcAxAILAGsCAgASAhsACwIBAJsCAQD/AGYKDAABCgkAAwoCAAMKAQAOCgcADgoFAAcKEAADCkwAIR7BAAkeAwCKFwUAwAIPAHECAgAEAgEABwIwAI4CBQD/AGAKEQABCgUABAoIAAMKAQAKCgoADQoJAAEKEwAFCjAAAQoIAAEKDAAlHsMABh4DAP8APwIEAAYCFQBqAgEAAQIGAAYCOAABAgIA/wDvChEAAwoDAAIKEgAJCgkABAoEAAUKHAASChAAIAoEAAIKAwAnHhIAAh4BAAYeqgAEHgEA/wA7AiAAYwJTAGECCAAGAgQAKQICAP8AUgoCAAMKCAABCgcAAgoXAAUKEgAGChoACgoDAAcKDgATCgwABgoDADAeAgAZHqMA/wA5AiAAaAJWAFYCAgAFAg0AAQIMAP8AfQoBAAYKBgADCjAACQoXAAEKCwAIChQABAoZAFQenwD/ADUCGwBGAgEAHwJfAFcCAwADAiIAAwIDAP8AfgoxAAMKBQALCgwAAQoQAAQKNABTHp4AAR4FAP8AKwIWAE0CAwAZAmUAVgIEAAICIgADAgsAAQIBAP8AdQowAAMKBgAMCgwAAwoOAAMKNABVHpYAAh4EAAEeBwD/ACUCFgBSAgEAEwJpAGACHgAGAhQA/wB2CgEAAQoCAAIKEwACCgQAAgoDABwKAQALCg4ABAo0AFcelwAIHgEA/wAmAhQAZQJpAGYCFgAPAg8A/wBfCgIAGwoQADMKAgAFCgMAAQoGAAYKMABcHpcAmBcCAJECEgBiAgIAAwJqAGoCAwD/AIAKFAAGCgMADgoGADsKAQAkCgQAAgoCAAIKAQAOCgIAZB6XAJcXAwCPAhAAZAIDAAQCYgAEAggAVwIBABMCAwD/AHoKIQBGCgYACQoMAAEKBACHHpUA/wArAhEAXgIGAAsCXgABAgEAAgIJAFgCBAAPAgUA/wB6CiEAKgoCABEKBQABCgoABgoVAAsKCwAPCgMAYB6QAP8AKQIRAGoCAQADAl0AAwIIAAUCAgAsAgIALQICAA8CCgD/AHUKJAAhCgoACwoUAAQKFQAJCg4AAwoLAAEKDwBUHoAAAR4PAP8AKQIQADQCAgARAgQAEAJvAAUCJgARAgoAAQICAAECAgA1AgwA/wBxCiUAAgoDABcKBAABCgoACwoTAAUKEwAICg4AAQojAFIejgD/ACkCDgAzAggADgIHAA0CawAEAiwAEQIWACsCEAD/AG8KIAABCgsADQoBAAkKDgAICgQABAoNAAEKAwADChIABwoNAAMKJQBSHoQA/wAwAg4ANQIIAAkCBAAQAgIAAwKhAAgCAQACAhgANgIDAP8AbgotAAIKCQACCgYABQoMAAkKBgADChAAAwoQAAkKDQACCicATx6JAP8AKwIPADQCDQAGAgYADAIFAAMCwwAtAgUA/wB1ChoAAQodAAEKCQADCgsACgoaAAMKCAAECgIACQoOAAIKFgAHCgwATR6JAP8AKwINADUCEAAHAgQABgIFAAMCAgADAsQALAIUAP8AZAoaAAMKKAACCgwADAoXAAQKBwAOCg8AAwoUAAEKFQBNHocA/wAqAg0ANQIRAAgCAwAEAgsABQLDACYCKAD/AFUKGQAECioAAgoLAA8KEwAFCgYADwoPAAEKLwBKHoIAAh4DAP8AJwIRADMCEQAIAgQAAgITAAQCvgAmAiwA/wBRChcABQosAAIKCwASCg8AAwoIAA4KQgBIHoYA/wAnAhIAMgIRAAQCCAACAhQABgK8AAwCAgAZAiwAdwIHANgKEAAFCjsAEgoLAAQKCwANCkoAPx4IAAEefwD/ACYCEgAvAhMAAwIKAAECHQABArgACgIFAAcCBgACAgkAAQItAHQCCwBSAQMAggoMAAoKOAATCgYABgoPAAsKFAABCjcAPh4IAAEefwD/ACYCBQABAgwAKgIWAAMCCwAEAhkAAQK5AAkCUABtAg8ATwELAH0KBAAQCjkAHgoQAA0KTABCHnIAAx4NADMXBACBFwIAARcEAAUXAwBgAgQAAQIMACgCGQADAhEAAgIRAAICvQAGAlIACwINAFECCgBNAR8Ahgo7ABwKEAANClIAOh4HAAIebAAEHgsAMRcEAH0XAgADFwoAARcKAF4CEwAiAhoABQLkAAECcQADAgIASAIFAE8BIgAEAQEAAgEDAFQKAgAoCjwACAoCAA8KEQANClMANh4MAAEeaQAFHgoArRcPAAEXFABeAg4AIgICAAECFwAGAiQAAQL/AjMAmAEBAAMBNQBOCgUALQoLAAIKLAAECgEADgoVAAoKVQA0HnMAAR4FAAQeCACkFwEABxcmAG0CBQAeAhcABAL/AlsAlQFGAAIBCAAuCgYABAoHAAcKAwAcCkIAEAoVAA4KAQABCiMAAQotADEehACjFwkAARclAHACBwAaAhgABAL/AloAIAICAAcCBwBkAVYAJAoBAAEKFgAFCgQABAoHABEKQgAJCgQABAoSABMKAwADCgkAAgoRAAQKKwAwHgwAAh51AKIXJSICFwwCAQACAgUAZwIHAAECBQATAhgAAwL/AlsAHwIHAAMCGQBRAVkKCQARCgMAAgocAAMKBgADCgoADwo6AAIKBQAICggAAwoWABMKDgAFCgcAAQoFAAIKJgABCgIAMB4NAAEecACjFyQiChcJAgkAPgICACkCEwAKAhgAAwL/Al8AAQITAAQCCgACAh4ATAFaCgoACwpEAAgKPAABCgIACQoOAAMKEgACCgIADgoQAAoKBAACCiwAMR4JAAMebQCfFwIAAhclIgwXBQIRAAICAgAzAggAKAIUAAcCAgACAhMABAL/AnwACAIkAEIBXAoNAAcKSAARChsAAgoTAAQKFAAFChEAAgoFAAwKEQAICgQAAwosAD0eaQCgFwUAAhcSIgIXESILFwICHgAuAgkADgIBABICAgAFAhcABwITAAQCBwACAv8CdwAFAioAMgFlCmkABAoYAAMKBgABCg8AAwoDAAIKEQACChIAAQoIAAkKEgAHCgMACAokAEIeZwCfFwkAAxcNFQEiBRcPIg0CIQAsAgcADQIFAA4CBQAFAhsABQISAAYCCQACAv8CpAAuAWYKbAACChEAAwoRAAcKBAAECgEABwoNAAMKAQACCg0AAgoJAAgKEgASCgMAAgogADkebACiFxgVBCIEFwYiAhcEIg0CJQAWAgoACwICAAsCCQAFAhEAAQIgAAQCFAACAgwAAgL/AqQAKgFoCm0AAgoDAA8KEgAWCgoABwobAAQKAQACChEACgoCAAgKCAADCiAAMh5nAKUXExUDFwUVByIbAikAFAIJABECXQACAg0AAQL/AqcAKwFkCmkAAQoBABMKAQADChUAEgoMAAEKHQABCgEAAwoDAAEKEAALCgIABwoIAAEKIgABCgEAAgoCAC4eVQABHgcAqxcIAAIXDBUTIhoCKwAPAgoADQJeAAUCCwABAv8CqwAtAV8KawAKCgwAAwoYAAMKCAACCgsAAgoeAAQKFQASCgkAAQoGAAEKIgArHlcAsxcCAAYXCRUDFwEVFSIbAisADQILAAcCYwAGAgoAAQL/Aq8AKwFdCoIAAQoxAAEKIAAEChYADwoKAAkKJAAoHlQAvhcIFRoiGwIsAAwCBgAJAmUABgL/ArwAKwFcCu8AEAoJAAoKJQAlHlMAvhcJFRsiGwItAAoCBgAKAmIABgL/AsgAIwFbCu8AEQoCAA4KLQAfHlIAvhcKFRwiGAIwAAkCCAAHAmIABwL/Ar8AAgILACMBVwruACIKLgAfHlAAvRcLFR4iFgIOAAECIgADAgIABgJuAAYC/wLCAAECDgAYAQUABAFWCusAIgoyAB4eTwBHVwIAcxcLFSAiFwIPAAICHQAEAgMABgJuAAIC/wLYAA8BCgAHAVQK2wADCgsAIwocAAEKFQAfHk0ALVcGABRXBQABVwMAbhcKFSAiGQIQAAYCFgAEAggAAQJvAAEC/wLbAAsBZwrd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AC8xAQD/AJYsDxwXAP8A/wD/AKgxDgD/AMgsDxwWAP8A/wD/AKcxDwD/AMcsAQACLA0cFwD/AP8A/wClMREA/wDKLA0cFAABHAIA/wD/AP8ApDESAP8AySwOHBIA/wD/AP8AqDESAP8AyiwNHBEA/wD/AP8AqjESAP8AyCwPHBEA/wD/AP8AqTETAP8AyCwPHBAA/wD/AP8AqzEQAP8AySwQHBAA/wDdBgIA/wDQMQkA/wDKLBEcEQD/AP8A/wCvMQEAATEGAP8AyywCAAEsDRwTAP8AoyECAP8A/wAIMQMA/wDXLAocGAD/AP8A/wCoMQQA/wDVLAocGgD/AP8A/wCnMQEA/wDVLAwcGgD/AP8A/wD/AP8AfiwNHBoA/wD/AP8A/wD/AH0sDhwaAP8A/wD/AP8A/wB9LA4cGAD/AP8A/wD/AP8AfywNHBcA/wD/ACAGAgD/AP8A/wBfLA0cFQD/AP8AIgYEAP8A/wD/AF0sCxwWAP8A/wAjBggA/wD/AP8AWiwKHBYA/wD/ACMGCAD/AP8A/wBZLAkcFwD/AP8AJAYHAP8A/wD/AFosChwWAP8A/wD/AP8A/wCGLAkcFQD/AP8A/wD/AP8AhywJHBMA/wD/AP8A/wD/AIksDRwNAP8A/wD/AK8xAgD/ANksDRwNAP8A/wD/AK4xAgD/ANwsCxwNAP8A/wD/AP8A/wCMLAMAAiwHHA0AIQUMAP8A/wD/AP8A/wBeLAMAASwKHA0AIAUMAP8A/wD/AP8A/wBfLBIcCAAeBQ0A/wD/AP8A/wD/AGAsGhwCAB0FAwABBQcA/wD/AP8A/wD/AGIsAgABLBgAIgUCAP8A/wD/AJQxAQD/ANEsAQABLBYcAQD/AP8A/wC5MQEA/wDRLAMAASwMAAEsBxwCAP8A/wA4DwEA/wD/AP8AUywPAAEsBxwDAP8A/wA3DwMA/wD/AP8AVCwMAAEsBxwDAP8A/wD/AP8A/wCNLA4AASwGHAQA/wD/AP8A/wD/AI4sExwFAHYFAwD/AP8A/wD/AP8AFSwSHAgAcgUHAP8A/wD/AP8A/wAXLA0cCgB0BQUA/wD/AP8ADg8BAP8A/wAGLA0cDwABHAQAbAUEAP8A/wD/AA0PAQD/AP8ACCwSHAcAARwFAG0FAwD/AP8A/wD/AP8AGCwDAAEsDAABLAIA/wD/AP8A/wD/AJcsCgACLAEA/wD/AP8A/wD/AJ0sAgABLAIA/wD/AP8A/wD/AKIsAwD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wAcBQEA/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AIP/BAD/AP8A/wD/AP8A/wD/AP8A/wD/AP8AIf8EAAH/AQD/AP8A/wD/AP8ApP8BAP8A/wD/AP8A/wD/AP8A/wD/AP8A/wA5/wQA/wD/AP8A/wD/AJ7/BwD/AP8A/wD/AP8Al/8CAAP/BAD/AP8A/wD/AP8Am/8GAP8A/wD/AP8A/wCZ/wIABv8BABD/AQD/AP8A/wD/AP8Ai/8BAAf/AQAM/wIAAf8HAP8A/wD/AP8A/wCY/wUAAf8HAP8A/wD/AP8A/wCN/wIABf8KAAL/AgD/AP8A/wD/AP8AjP8BAAP/EAD/AP8A/wD/AP8Ajv8EAAP/EAD/AP8A/wD/AP8Aif8IAAL/CwAB/wcA/wD/AP8A/wD/AIb/EgAB/wEAAv8BAAX/AgD/AP8A/wD/AP8AiP8OAP8A/wD/AP8A/wCX/wwA/wD/AJL/AgD/AP8A/wAF/wkA/wD/AIv/BAAH/wIA/wD/APv/AwAD/wwA/wD/AGn/AwAe/wUA/wD/AP8ABP8CAAH/DgAC/wQA/wDE/w0Ak/8CACL/CwAd/woA/wD/AM//AgAD/xUA/wDB/xIAof8EAAv/AgAD/xAAFv8NAEL/DgAF/wIA/wD/AHf/AQAD/w4AAv8CAAH/AgD/AL3/HACf/wEABP8DAAT/HQAN/xMAKP8GAAv/IgBh/wIA/wD/AAf/AwAC/wwABP8BAP8AvP8DAAT/HQBv/wMAAf8DAA//RwAI/xUAHv8PAAv/KgBa/wEAAf8BAP8A/wAC/xQA/wDB/wQABP8ZAHP/AwAB/3YAEP8DAAb/FgAI/zQAAv8EAEz/AgD/AP//EQD/AMX/HwAB/woAZf+QAAH/YgD/AP8ASv8SAP8Avf8FAAb/MQBY//YAT/8CAP8A+P8FAAH/CgD/ALr/DQAB/0UADv8BADL/+QAC/wUASv8CAP8A+f8BAAT/CQD/ALf/ZwAq////DAD/AP8ASf8KAP8Ar/9sACX///8RAP8A/wBJ/woAA/8FAP8Ao/9xACL///8kAAr/AgD/AM3/AQBd/w8ACf8DAP8Ad/8FABj/dwAh////JQAB/wUAA/8FAP8Ay/8BAEr/CAAK/xEACf8CAP8Adf8HABb/eAAh////NgD/AP8AFP8JAAv/EAAC/wMA/wB7/wkAFP94AB3///9CAAL/AgD/AP8ABf8OAAP/HAD/AHr/CwAR/3kAGf///08A/wD1/wMAB/8PAAL/HAD/ADf/BABA/xEAAf8DAAX/eAAS/wEAB////1MA/wDw/wcACf8MAAL/GQAD/wIA/wAz/wUAQP8WAAP/eQAQ////XQD/APD/BgAK/wwAAv8bAPr/AwAL/wEAEv8BAA3/BAAK/wMACP8CABr/BAAQ/5QAE////2MA/wD9/wMAAv8JAAL/GgDc/wMACf8EAA7/AgAG/wIAAv8DAAr/CwAJ/xQABP8EAAj/BQAF/wIABv8FAAn/oQAI/wIAAv///2QAA/8DAP8A6f8CAAH/BAAJ/wwAAv8aAAH/AwDX/wQAB/8FABT/AwAE/wEAAv8ZAAL/HgAH/wYAA/8FAA//pAAJ////aAAD/xMA/wDT/w0ACf8MAAL/GgAB/wIAyP8CAAj/CgAJ/wUAEv9dAAT/qQAK////awAB/xcA/wDP/wcABv8UAAL/HQDI/wYABP8JAAn/BQAM////EgAJ////hgD/ANX/GQAC/xsAwv8GAAH/CAAE/xwAA////xMAC////4gABf8BAP8Ayf8eAAL/GwDC////QgAM////kQD/AFz/EwAB/wUAUv8LAAP/EAAD/xkAxv///z0ACP8CAAL///+TAP8AW/8cAFL/BgAG/w8ABf8aAL7/AgAF////PAAE/wIAAv///5QA/wBm/xQAA/8BAFX/EQAH/xsAsP8BABD///9AAAP/AgAB////lwD/AFr/BAAP/woAAv8FAAr/BAAG/wMAPv8QAAb/HACv/wMABv8BAAb///9BAAP///+aAP8AU/8CAAX/BgAC/wMAA/8BABb/AgAI/wQAAf8KAB3/AgAS/wcAF/8fAAH/AQC2////RwAD////mgD/AFT/AwAF/xoABP8FAAP/BwAB/wQAAf8NAAX/AQAS/wEAAf8FAA3/CwAO/ykAr////04AAf///5oA+/8IAFr/RwAP/wsABf8DAAL/CwAC/zIAAf8BAK7//////+MAB/8CAPr/CQAC/wEABf8IAEn/CAAE/0UABf8TAAP/PQCf/wIAD///////2AAB/wgACf8DAP7/CgAC/w0AAf8FAAn/AgAE/wMALf+pAJ3/BAAQ///////cAP8AEv8IAAP/CQAD/wMAB/8FAAX/BwAG/wMAJf+kAJr/BwAV///////TAPj/CQAK/wUADP8BAAP/CAAI/xcABf8HACP/pACe/wMAC///////3gDs/wMAC/8FAAv/DwAS/xkABv8IACP/AgAC/5wArf//////1wAB/wgA6f9nACj/lgAB/wQArv//////1gAE/wIA4P98AA3/EAAJ/5EAsf//////2ADb/wEABv///zcAq/8BAAX//////9cAzv8FAAP///9CAKP//////+sAzP///0UAm///////9wDA/wUAAf///0YAmv///////AC+////QwCh/////////wMAuP8EAAL///9AAJ7/////////CAC4/wsABP8FAAH///8VABP/AQCl/////////wgAnP8SAAr/AQAB/wsABP8BAAP///8XAK//////////EwAN/wIAi/8gAAL///8uAKH/////////GwAK/w0AgP8hAAP///80AJj/////////HgAI/w4Af////1cAZv8MACb/////////IgAI/wQAiv///zsADP8KAGL/FgAh/////////yQAAv8DAAH/BwCW////IAAB/xYAJ/8EAEL/GQAe/////////y8Ad/8EABj///8lAAb/EwAf/woAQv8bAB3/////////MgBy/wsAGf///yQABv8KAB//CwBF/x4AHP////////8cAAL/BQB//w8AGP///yYAJ/8NAAH/BABC/x4AGv////////8aAAL/AgCH/xMAHv///x0AAv8SABD/CwAC/wcAQf8gABj/DAAO///////+AI//EwAh////KwAQ/woABv8JABT/AQAn/yAAKP8FAAL/AgAB///////9AJr/CAAM/wgAFv///yIAJP8HABD/CAAf/yQAK/8KABD//////+sAsv8EAA3///8qACb/BAAQ/woAF/8pADP/AQAB///////9AML///8uACL/HgAV/yAAN/////////8IAMT///8tAA//BQAU/xYAFf8WADX/////////FgDJ////PgAD/wEAFv8NABX/FAAq/wQABP////////8aAKn///9mAGr/////////KwCN/w0ADv///3AAX/////////8uAJn/AgAV////dQBP/////////zQAnP8DAA7///9sADX/DAAE/wIADv////////87AJr/AgAP////YgAT/wIAGv8gAAv/////////PwCs////cwAT/////////24AAv8HAKT///9wABf/////////fwBN/w0AHP8HABv///94AAH/AgAM/////////4kAAv8CAE//GQAI/wgAD////4QACv////////+QAFD/IwAH/wQACP//////////////KQBP//////////////9dAEz//////////////2UATf//////////////ZgAC/xAAAv8EACX//////////////5oAEf//////////////sQAJ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////QA==";
 let MAP_GRID = null, MAP_BUF = null, MAP_CTX = null, MAP_IMGDATA = null, MAP_INIT = false;
 const MP = { mode: "pol", sel: "USA", hov: null, zoom: 1, panX: 0, panY: 0, pins: true, drag: null, moved: false };
-const MAP_POL_RGB = [[62,124,198],[184,54,62],[82,110,138],[220,124,152],[186,74,108],[66,102,186],[214,162,64],[228,186,72],[146,88,178],[210,116,104],[56,162,172],[96,168,92],[118,174,88],[72,154,138],[80,168,114],[118,174,88],[72,158,148],[78,152,98],[174,82,138],[184,54,62],[84,138,196],[228,186,72],[196,120,96],[76,124,184],[194,118,146],[112,172,102],[206,154,84],[102,154,206],[184,54,62],[58,168,176],[136,98,182],[88,168,110],[194,146,82],[114,176,172],[58,168,176],[62,124,198],[184,54,62],[194,96,126],[60,158,154],[108,166,116],[76,156,114],[58,168,176],[184,54,62],[204,124,84],[92,168,108],[184,102,92],[228,186,72],[88,174,128],[184,54,62],[228,186,72],[222,184,86],[184,54,62],[196,72,86],[80,122,188],[196,94,108],[80,168,114],[142,98,176],[228,186,72],[214,168,72],[228,186,72],[184,54,62],[196,84,96],[198,116,122],[226,180,68],[112,174,108],[184,54,62],[228,186,72],[154,96,178],[208,108,134],[202,126,76],[94,168,114],[178,86,124],[62,124,198],[228,186,72],[228,186,72],[126,118,192],[228,186,72],[76,174,214],[128,116,196],[146,88,178],[204,132,82],[202,118,86],[72,118,184],[74,156,168],[214,174,72],[184,54,62],[228,174,74],[188,114,88],[78,156,172],[74,152,186],[214,168,72],[118,174,88],[220,124,152],[80,168,114],[186,98,128],[84,152,206],[146,88,178],[152,98,184],[168,148,108],[66,102,186],[184,54,62],[192,102,92],[186,74,108],[194,94,112],[124,116,192],[94,168,112],[184,54,62],[84,136,192],[112,148,196],[84,148,212],[218,168,74],[228,186,72],[58,168,176],[80,168,114],[66,102,186],[66,102,186],[118,136,198],[168,92,188],[146,88,178],[184,54,62],[88,166,134],[62,124,198],[196,104,96],[214,168,72],[80,168,114],[228,186,72],[224,182,76],[184,54,62],[220,124,152]];
+const MAP_POL_RGB = [[62,124,198],[184,54,62],[82,110,138],[220,124,152],[186,74,108],[66,102,186],[214,162,64],[228,186,72],[146,88,178],[210,116,104],[56,162,172],[96,168,92],[118,174,88],[72,154,138],[80,168,114],[216,136,62],[72,158,148],[78,152,98],[174,82,138],[192,66,76],[84,138,196],[224,186,74],[196,120,96],[76,124,184],[194,118,146],[112,172,102],[206,154,84],[102,154,206],[78,142,202],[58,168,176],[136,98,182],[88,168,110],[194,146,82],[114,176,172],[74,166,112],[64,148,142],[184,54,62],[194,96,126],[60,158,154],[108,166,116],[76,156,114],[66,102,186],[188,72,86],[204,124,84],[92,168,108],[184,102,92],[228,186,72],[88,174,128],[186,72,84],[224,184,76],[222,184,86],[184,54,62],[196,72,86],[80,122,188],[196,94,108],[84,164,112],[142,98,176],[228,186,72],[214,168,72],[228,186,72],[186,68,92],[196,84,96],[198,116,122],[226,180,68],[112,174,108],[184,54,62],[222,176,68],[154,96,178],[208,108,134],[202,126,76],[94,168,114],[178,86,124],[184,54,62],[228,186,72],[228,186,72],[126,118,192],[184,54,62],[76,174,214],[128,116,196],[146,88,178],[204,132,82],[202,118,86],[72,118,184],[74,156,168],[214,174,72],[184,78,92],[228,174,74],[188,114,88],[78,156,172],[74,152,186],[214,168,72],[118,174,88],[228,186,72],[80,168,114],[186,98,128],[84,152,206],[142,96,178],[152,98,184],[168,148,108],[66,102,186],[184,54,62],[192,102,92],[186,74,108],[194,94,112],[124,116,192],[94,168,112],[184,54,62],[84,136,192],[112,148,196],[84,148,212],[218,168,74],[224,178,68],[58,168,176],[96,172,112],[66,102,186],[66,102,186],[118,136,198],[168,92,188],[146,88,178],[184,54,62],[88,166,134],[76,148,198],[196,104,96],[214,168,72],[80,168,114],[228,186,72],[224,182,76],[184,54,62],[184,54,62]];
 const MAP_EXTRA = {"201":["Republic of Indonesia",[206,114,92]],"202":["Timor-Leste",[146,174,134]],"203":["Brunei Darussalam",[216,178,86]],"204":["Singapore",[186,74,108]],"207":["North Yemen",[212,134,82]],"208":["South Yemen",[184,108,108]],"209":["Somalia",[72,166,174]]};
 const mapIsoOfId = id => {
   const orig = MAP_ISOS0[id - 1];
@@ -7737,6 +7907,7 @@ function mapColorFor(id) {
     const t = Math.max(0, Math.min(1, (n.hdi - 0.35) / 0.6));
     return t < 0.5 ? lerpCol([218,162,118], [94,168,208], t * 2) : lerpCol([94,168,208], [32,96,196], (t - 0.5) * 2);
   }
+  if (m === "cpi") return cpiRgb(n.cpi);
   if (m === "bdg") {
     const f = fxT(iso); if (!f.active && BLANK_FISCAL.has(iso)) return [126, 148, 170];
     const b = f.active ? (f.net / (n.nom * 1e9) * 100) : n.budg;
@@ -7752,6 +7923,7 @@ function mapMetricText(n) {
   if (m === "gro") return "GDP Growth: " + (n.gdpg > 0 ? "+" : "") + f2.format(n.gdpg) + "%";
   if (m === "inf") return "Inflation: " + fmtPct(n.rate);
   if (m === "hdi") return "HDI: " + n.hdi.toFixed(3) + " (" + hdiTier(n.hdi) + ")";
+  if (m === "cpi") return "Corruption Index: " + Math.round(n.cpi) + "/100 (" + cpiTier(n.cpi) + ")";
   if (m === "bdg") { const f = fxT(n.iso); if (!f.active && BLANK_FISCAL.has(n.iso)) return "Budget Balance: — (unfiled)"; const b = f.active ? (f.net / (n.nom * 1e9) * 100) : n.budg; return "Budget Balance: " + (b > 0 ? "+" : "") + f2.format(b) + "% GDP"; }
   return "GDP: $" + fmtBig(n.nom) + "B · Pop: " + fmtPop(n.pop) + "M";
 }
@@ -8047,7 +8219,7 @@ function mapZoomTo(iso) {
   const c = orig && MAP_CENTERS0[orig], cvs = $("mp-cvs");
   if (!c || !cvs) return;
   const cw = cvs._cssW || cvs.clientWidth || 800, ch = cvs._cssH || cvs.clientHeight || 460;
-  const targetZoom = c[2] < 40 ? 4.5 : c[2] < 250 ? 3.0 : c[2] < 1200 ? 2.1 : 1.5;
+  const targetZoom = c[2] < 80 ? 4.8 : c[2] < 500 ? 3.2 : c[2] < 2400 ? 2.2 : 1.5;
   MP.zoom = targetZoom;
   const fitW = cw / MAP_W, fitH = ch / (MAP_H * 0.84);
   const baseScale = Math.max(fitW, Math.min(fitH, fitW * 1.48));
@@ -8063,6 +8235,7 @@ function mapLegendHtml() {
     gro: ["GDP Growth Rate", "linear-gradient(90deg,#c43c48,#eac466,#6ec084,#169254)", "Contraction", "+10%+"],
     inf: ["Inflation Rate", "linear-gradient(90deg,#4aba7e,#eab84e,#da6042,#b22436)", "Low (0-4%)", "High (12%+)"],
     hdi: ["Human Development (HDI)", "linear-gradient(90deg,#daa276,#5ea8d0,#2060c4)", "Low (0.35)", "Very High (0.95)"],
+    cpi: ["Corruption Index (0–100)", "linear-gradient(90deg,#8a101e,#bc1c24,#e24a1c,#ee8614,#dab212,#7cb220,#269e48,#0e763e)", "Severe (10)", "Very Clean (95)"],
     bdg: ["Budget Balance (% GDP)", "linear-gradient(90deg,#bc3444,#e0bcb8,#c8e0d4,#18985c)", "Deficit (-8%)", "Surplus (+10%)"]
   }[MP.mode];
   return `<b>${cfg[0]}</b><div class="mp-leg-bar" style="background:${cfg[1]}"></div><div class="mp-leg-lbl"><span>${cfg[2]}</span><span>${cfg[3]}</span></div>`;
@@ -8102,6 +8275,7 @@ function mapRenderCard() {
       ${stat("Inflation", arrow(sgn(n.rate), inflTone(n.rate)) + fmtPct(n.rate))}
       ${stat("Population", fmtPop(n.pop) + "M (" + (n.popg >= 0 ? "+" : "") + f2.format(n.popg) + "%)")}
       ${stat("HDI / Unemp.", n.hdi.toFixed(3) + " &middot; " + f1.format(n.unemp) + "%")}
+      ${stat("Corruption Index", cpiPillHtml(n.cpi) + " <span class=\"muted\" style=\"font-size:10.5px\">" + cpiTier(n.cpi) + "</span>")}
       ${stat("Budget Balance", isBlankFis ? '<span class="muted">&mdash; (unfiled)</span>' : `<span class="t-${budgPct >= 0 ? "g" : "r"}">${budgPct >= 0 ? "+" : ""}${f2.format(budgPct)}% (${budgUsd >= 0 ? "+" : "-"}${money(Math.abs(budgUsd))})</span>`)}
       ${stat("Debt / GDP", money(d) + " (" + f1.format(dg) + "%)")}
       ${stat("Exports / Imports", (tx ? money(tx) : "—") + " / " + (tm ? money(tm) : "—"))}
@@ -10514,7 +10688,15 @@ function dynamicCreditOf(iso) {
   // Explicit GM override always wins
   if (S.credit && S.credit[iso]) return S.credit[iso];
   const baseCode = (typeof CREDIT08 !== "undefined" && CREDIT08[iso]) || "BBB";
-  if (_inDynCr[iso] || S.year <= BASE || !E || !E.by || !E.by[iso] || (typeof isStatFrozen === "function" && isStatFrozen(iso, "credit"))) return baseCode;
+  if (_inDynCr[iso] || !E || !E.by || !E.by[iso] || (typeof isStatFrozen === "function" && isStatFrozen(iso, "credit"))) return baseCode;
+  if (S.year <= BASE) {
+    if (typeof cpiOf === "function" && typeof cpiCreditCapIdx === "function") {
+      const cap0 = cpiCreditCapIdx(cpiOf(iso, BASE));
+      const bIdx = creditIdxOf(baseCode);
+      if (bIdx < cap0) return TIERS0[cap0][0];
+    }
+    return baseCode;
+  }
   _inDynCr[iso] = true;
   try {
   const n = E.by[iso], b = NBY[iso];
@@ -10551,9 +10733,17 @@ function dynamicCreditOf(iso) {
   if (resPct >= 20) score += 0.7;
   else if (resPct < 0) score -= 1.5;
 
+  // E) Corruption Index: clean institutions boost rating stability; high corruption imposes a hard rating ceiling!
+  const cpiNow = typeof cpiOf === "function" ? cpiOf(iso, S.year) : 55;
+  if (cpiNow >= 78) score += 0.45;
+  else if (cpiNow < 30) score -= 0.7;
   const baseIdx = creditIdxOf(baseCode);
   const shift = Math.round(-score); // negative score => worse rating (higher index)
-  const newIdx = Math.max(0, Math.min(TIERS0.length - 1, baseIdx + shift));
+  let newIdx = Math.max(0, Math.min(TIERS0.length - 1, baseIdx + shift));
+  if (typeof cpiCreditCapIdx === "function") {
+    const capIdx = cpiCreditCapIdx(cpiNow);
+    if (newIdx < capIdx) newIdx = capIdx; // Cannot exceed corruption ceiling!
+  }
   return TIERS0[newIdx][0];
   } finally { _inDynCr[iso] = false; }
 }
@@ -10571,7 +10761,13 @@ function sovereignRiskSpread(iso) {
   // Credit-rating notch delta vs 2008 baseline
   const notchDelta = creditIdxOf(creditOf(iso)) - creditIdxOf(CREDIT08[iso] || "BBB");
   spread += notchDelta * 0.0038;
-  return Math.max(-0.025, Math.min(0.085, spread));
+  // Institutional Corruption Spread: clean states get lower yields (-0.70% max), corrupt states pay premium (+1.50% max)
+  if (typeof cpiOf === "function") {
+    const cpiNow = cpiOf(iso, S.year);
+    if (cpiNow >= 65) spread -= Math.min(0.007, (cpiNow - 65) * 0.00022);
+    else if (cpiNow < 45) spread += Math.min(0.015, (45 - cpiNow) * 0.00048);
+  }
+  return Math.max(-0.028, Math.min(0.095, spread));
 }
 
 /* 4. DYNAMIC TRADE SCALE (scales bilateral trade smoothly in 2009+ by domestic & partner GDP growth + shocks) */
@@ -10638,8 +10834,10 @@ function fdiEval(iso, y = S.year) {
       if (cit && isFinite(cit.rate)) citBoost = Math.max(-0.14, Math.min(0.18, (0.24 - cit.rate) * 0.85));
     }
     const sh = shockEffect(iso, t);
+    const cpiT = typeof cpiOf === "function" ? cpiOf(iso, t) : 55;
+    const cpiBoost = cpiT >= 60 ? Math.min(0.055, (cpiT - 60) * 0.0016) : -Math.min(0.075, (60 - cpiT) * 0.0017);
     const customGr = ov && isFinite(ov.gr) ? (1 + ov.gr / 100) : null;
-    const mult = customGr != null ? Math.max(0.35, Math.min(2.0, customGr)) : Math.max(0.45, Math.min(1.65, 1 + g / 100 * 1.45 + crBoost + infDrag + citBoost + sh.dfdi / 100));
+    const mult = customGr != null ? Math.max(0.35, Math.min(2.0, customGr)) : Math.max(0.45, Math.min(1.65, 1 + g / 100 * 1.45 + crBoost + infDrag + citBoost + cpiBoost + sh.dfdi / 100));
     inF = inF >= 0 ? inF * mult : inF * (2 - mult);
     outF = outF * Math.max(0.65, Math.min(1.38, 1 + g / 100 * 1.15 + sh.dfdi / 140));
     stk = Math.max(0, stk + inF);
@@ -11546,7 +11744,8 @@ const STAT_LOCK_DEFS = [
   ["credit", "Credit Rating", "Credit"],
   ["fdi", "FDI Flows", "FDI"],
   ["trade", "Trade Volume", "Trade"],
-  ["fx", "FX & SWF", "FX/SWF"]
+  ["fx", "FX & SWF", "FX/SWF"],
+  ["cpi", "Corruption", "CPI"]
 ];
 function ensureLocks() {
   S.locks ||= { gdp: false, pop: false, gdpIso: {}, popIso: {} };
@@ -11687,8 +11886,11 @@ function dynamicGrowthOf(iso, y) {
   const d0 = (typeof DEBT08 !== "undefined" && isFinite(DEBT08[iso])) ? DEBT08[iso] : 45;
   const debtTilt = d0 > 95 ? -Math.min(0.55, (d0 - 95) * 0.008) : (d0 < 35 ? 0.14 : 0);
 
-  // Merciful equilibrium pull: smoothly moves 28% toward target each year (prevents sudden whiplash!)
-  const targetG = convTarget + taxTilt + tradeTilt + expDemTilt + fdiTilt + inflTilt + debtTilt;
+  // E) Governance & Corruption Productivity Factor (clean institutions reward capital efficiency; high corruption creates drag)
+  const cpiPrev = typeof cpiOf === "function" ? cpiOf(iso, prevY) : 55;
+  const cpiTilt = cpiPrev >= 72 ? Math.min(0.32, (cpiPrev - 72) * 0.015) : (cpiPrev < 38 ? -Math.min(0.45, (38 - cpiPrev) * 0.018) : 0);
+  // Merciful equilibrium pull: smoothly moves 30% toward target each year (prevents sudden whiplash!)
+  const targetG = convTarget + taxTilt + tradeTilt + expDemTilt + fdiTilt + inflTilt + debtTilt + cpiTilt;
   const step = Math.max(-1.15, Math.min(1.15, (targetG - prevG) * 0.30));
   const sh = typeof shockEffect === "function" ? shockEffect(iso, y).dg : 0;
   const out = +Math.max(-6.5, Math.min(11.5, prevG + step + sh)).toFixed(2);
@@ -11791,7 +11993,7 @@ function gpRenderDyn() {
   const tbl = `<div class="lv" style="max-height:48vh"><table class="rec"><thead><tr>
     <th>Nation</th>${statHeads}<th class="c">Row</th>
     <th class="r">In FDI ($B)</th><th class="r">Out FDI ($B)</th><th class="r">Stock ($B)</th>
-    <th class="r">TFR</th><th class="r">Mig (&permil;)</th><th></th>
+    <th class="r">CPI</th><th class="r">TFR</th><th class="r">Mig (&permil;)</th><th></th>
   </tr></thead><tbody>` + rows.map(n => {
     const iso = n.iso;
     const ov = S.fdiov && S.fdiov[iso];
@@ -11809,6 +12011,7 @@ function gpRenderDyn() {
       <td class="r"><input class="rate fg" style="width:58px" data-gp="fdi_in" data-iso="${iso}" value="${fb ? fb[0] : ""}" placeholder="—" inputmode="decimal"></td>
       <td class="r"><input class="rate fg" style="width:58px" data-gp="fdi_out" data-iso="${iso}" value="${fb ? fb[1] : ""}" placeholder="—" inputmode="decimal"></td>
       <td class="r"><input class="rate fg" style="width:62px" data-gp="fdi_stk" data-iso="${iso}" value="${fb ? fb[2] : ""}" placeholder="—" inputmode="decimal"></td>
+      <td class="r"><input class="rate fg" style="width:44px" data-gp="cpi_val" data-iso="${iso}" value="${Math.round(cpiOf(iso, S.year))}" inputmode="decimal" title="Corruption Index (0-100)"></td>
       <td class="r"><input class="rate fg" style="width:46px" data-gp="demo_tfr" data-iso="${iso}" value="${dm.tfr}" inputmode="decimal"></td>
       <td class="r"><input class="rate fg" style="width:48px" data-gp="demo_mig" data-iso="${iso}" value="${dm.mig}" inputmode="decimal"></td>
       <td><button type="button" class="btn sm" data-fdi-ed="${iso}">Edit</button></td>
@@ -11852,6 +12055,16 @@ function handleGpDynEvent(d, v) {
     clearDynPopMemo();
     logActivity("Population Growth for " + d.iso + (L.popIso[d.iso] ? " LOCKED" : " UNLOCKED (Dynamic)"), "edit");
     save(); render(); gpRender(); return true;
+  }
+  if (d.gp === "cpi_val" && d.iso) {
+    const num = parseFloat(String(v).replace(/,/g, ""));
+    if (isFinite(num) && num >= 0 && num <= 100) {
+      ovSet("cpi", d.iso, S.year, Math.round(num * 10) / 10);
+      clearDynGrowthMemo(); fxClear();
+      logActivity("Corruption Index for " + d.iso + " set to " + Math.round(num) + "/100", "edit");
+      save(); render(); gpRender();
+    }
+    return true;
   }
   if ((d.gp === "fdi_in" || d.gp === "fdi_out" || d.gp === "fdi_stk") && d.iso) {
     const iso = d.iso;
@@ -12615,12 +12828,13 @@ document.addEventListener("click", e => {
     setV("sim-tb", tbPct);
     setV("sim-fdi", fdiPct);
     setV("sim-cit", citPct);
+    setV("sim-cpi", Math.round(typeof cpiOf === "function" ? cpiOf(iso, S.year) : 50));
     if ($("sim-hdr")) {
       $("sim-hdr").innerHTML = `${flagHtml(iso, "md")}<div><b>${esc(n.name)}</b> <span class="iso-b">${iso}</span><div class="muted" style="font-size:11.5px">Starting Credit: <b>${creditOf(iso)}</b> &middot; HDI: <b>${n.hdi.toFixed(3)}</b> &middot; Sandboxed simulation (does not alter live ECODOC data)</div></div>`;
     }
   }
 
-  function simCreditFromStats(baseCr, dgNow, dg0, balPct, infl, g, resPct) {
+  function simCreditFromStats(baseCr, dgNow, dg0, balPct, infl, g, resPct, cpiScore = 60) {
     let score = 0;
     if (dgNow > 130) score -= 2.6;
     else if (dgNow > 100) score -= 1.6;
@@ -12638,8 +12852,14 @@ document.addEventListener("click", e => {
     else if (g >= 4.5) score += 0.6;
     if (resPct >= 20) score += 0.7;
     else if (resPct < 0) score -= 1.5;
+    if (cpiScore >= 78) score += 0.45;
+    else if (cpiScore < 30) score -= 0.7;
     const baseIdx = creditIdxOf(baseCr);
-    const newIdx = Math.max(0, Math.min(TIERS0.length - 1, baseIdx + Math.round(-score)));
+    let newIdx = Math.max(0, Math.min(TIERS0.length - 1, baseIdx + Math.round(-score)));
+    if (typeof cpiCreditCapIdx === "function") {
+      const capIdx = cpiCreditCapIdx(cpiScore);
+      if (newIdx < capIdx) newIdx = capIdx;
+    }
     return TIERS0[newIdx][0];
   }
 
@@ -12700,6 +12920,9 @@ document.addEventListener("click", e => {
     const tbPct = +$("sim-tb").value || 0;
     const fdiPct = +$("sim-fdi").value || 0;
     const citPct = Math.max(0, Math.min(60, +$("sim-cit").value || 20));
+    const cpi0 = Math.max(0, Math.min(100, +($("sim-cpi") ? $("sim-cpi").value : 50) || 50));
+    let cpiVal = cpi0;
+    const natBaseCpi = typeof CPI08 !== "undefined" && CPI08[iso] != null ? CPI08[iso] : 50;
 
     const y0 = S.year;
     const baseCr = NBY[iso] ? creditOf(iso) : "BBB";
@@ -12708,7 +12931,8 @@ document.addEventListener("click", e => {
     const g0 = gr, u0 = unemp, popg0 = popg;
     const trendG = Math.max(1.8, Math.min(6.8, g0 * 0.92));
     const floorU = Math.max(1.8, Math.min(4.2, u0 * 0.55));
-    let revVal = gdp * (revPct / 100);
+    const cpiStartMult = (typeof cpiTaxMult === "function") ? (cpiTaxMult(cpi0) / Math.max(0.5, cpiTaxMult(natBaseCpi))) : 1;
+    let revVal = gdp * (revPct / 100) * cpiStartMult;
     let nonIntExp = Math.max(gdp * 0.05, gdp * (expPct / 100) - debt * baseIrl);
 
     const rows = [];
@@ -12719,24 +12943,28 @@ document.addEventListener("click", e => {
       const dgNow = gdp > 0 ? (debt / gdp) * 100 : 0;
       const resPct = gdp > 0 ? (fx / gdp) * 100 : 0;
 
-      // Sovereign Risk Spread & Interest Cost
+      // Sovereign Risk Spread & Interest Cost (including Corruption governance spread)
       let spread = 0;
       if (step > 0 && dynMode) {
         if (dgNow > 65) spread += Math.min(0.045, Math.pow((dgNow - 65) / 100, 1.55) * 0.042);
         if (dg0 > 65) spread -= Math.min(0.045, Math.pow((dg0 - 65) / 100, 1.55) * 0.042);
         spread += (creditIdxOf(cr) - baseCrIdx) * 0.0038;
-        spread = Math.max(-0.025, Math.min(0.085, spread));
+        if (cpiVal >= 65) spread -= Math.min(0.007, (cpiVal - 65) * 0.00022);
+        else if (cpiVal < 45) spread += Math.min(0.015, (45 - cpiVal) * 0.00048);
+        spread = Math.max(-0.028, Math.min(0.095, spread));
       }
       const effRate = Math.max(0.01, baseIrl + spread);
       const interest = Math.max(0, debt) * effRate;
       const totExp = nonIntExp + interest;
       const netBal = revVal - totExp;
       const balPct = gdp > 0 ? (netBal / gdp) * 100 : 0;
-      cr = (step === 0 || !dynMode) ? baseCr : simCreditFromStats(baseCr, dgNow, dg0, balPct, infl, gr, resPct);
+      cr = !dynMode ? baseCr : simCreditFromStats(baseCr, dgNow, dg0, balPct, infl, gr, resPct, cpiVal);
+      const shockActive = shockKind !== "none" && step >= shockYrOff && step < shockYrOff + 2;
 
       rows.push({
-        yr, gdp, cap: (gdp * 1e9) / Math.max(1e4, pop * 1e6), gr, infl, unemp, pop, popg,
-        revVal, totExp, balPct, debt, dgNow, fx, cr, effRate: +(effRate * 100).toFixed(2)
+        yr, step, gdp, cap: (gdp * 1e9) / Math.max(1e4, pop * 1e6), gr, infl, unemp, pop, popg,
+        revVal, totExp, netBal, balPct, debt, dgNow, fx, cr, cpi: +cpiVal.toFixed(1),
+        effRate: +(effRate * 100).toFixed(2), shockActive
       });
 
       if (step === yrs) break;
@@ -12751,7 +12979,7 @@ document.addEventListener("click", e => {
       // 1. Settle Year-End Fiscal Balance + FX Reserves (38% Trade Surplus + 3.2% Reserve Yield + 18% Net FDI)
       if (netBal < 0) {
         const need = -netBal;
-        const fromFx = Math.min(Math.max(0, fx * 0.35), need); // preserve buffer, borrow remainder
+        const fromFx = Math.min(Math.max(0, fx * 0.35), need);
         fx -= fromFx;
         debt += (need - fromFx);
       } else {
@@ -12763,8 +12991,9 @@ document.addEventListener("click", e => {
       if (fx > 0) fx += fx * 0.032;
       if (fdiPct > 0) fx += gdp * (fdiPct / 100) * 0.18;
 
-      // 2. Dynamic Next-Year Macro Evolution (ECODOC v10/v11 formulas!)
+      // 2. Dynamic Next-Year Macro Evolution (ECODOC formulas + Corruption institutional productivity)
       const prevInfl = infl;
+      const prevCpi = cpiVal;
       if (dynMode) {
         const capNow = (gdp * 1e9) / Math.max(1e4, pop * 1e6);
         const convT = capNow >= 38000 ? Math.min(2.9, Math.max(1.4, g0 * 0.85 + 0.35))
@@ -12775,24 +13004,27 @@ document.addEventListener("click", e => {
         const fdiTilt = fdiPct > 0 ? Math.min(0.55, fdiPct * 0.075) : 0;
         const infTilt = infl > 8 ? -Math.min(0.9, (infl - 8) * 0.075) : (infl >= 0.8 && infl <= 3.6 ? 0.18 : 0);
         const dbtTilt = dgNow > 95 ? -Math.min(0.55, (dgNow - 95) * 0.008) : (dgNow < 35 ? 0.14 : 0);
-        const targetG = convT + taxTilt + trTilt + fdiTilt + infTilt + dbtTilt;
+        const cpiTilt = cpiVal >= 72 ? Math.min(0.32, (cpiVal - 72) * 0.015) : (cpiVal < 38 ? -Math.min(0.45, (38 - cpiVal) * 0.018) : 0);
+        const targetG = convT + taxTilt + trTilt + fdiTilt + infTilt + dbtTilt + cpiTilt;
         gr = +Math.max(-6.5, Math.min(11.5, gr + Math.max(-1.1, Math.min(1.1, (targetG - gr) * 0.30)) + sh.dg)).toFixed(2);
         infl = +Math.max(-1.5, Math.min(35, infl + (2.5 - infl) * 0.06 + sh.di * 0.6)).toFixed(2);
         const du = Math.max(-1.2, Math.min(2.4, -0.26 * (gr - trendG) + (u0 - unemp) * 0.06)) + sh.du;
         unemp = +Math.max(floorU, Math.min(36, unemp + du)).toFixed(2);
         const popDrift = (popg0 > 1.8 ? -0.025 : (capNow > 25000 && gr > 2.2 ? 0.012 : -0.008));
         popg = +Math.max(-1.2, Math.min(5.0, popg + popDrift)).toFixed(2);
+        const cpiDrift = (infl > 14 ? -0.45 : (gr >= 3.5 && infl <= 5 ? 0.18 : (gr < -2 ? -0.25 : 0.05)));
+        cpiVal = +Math.max(5, Math.min(98, cpiVal + cpiDrift)).toFixed(1);
       } else {
         gr = +(g0 + sh.dg).toFixed(2);
         infl = +(+$("sim-inf").value + sh.di).toFixed(2);
         unemp = +Math.max(1.5, Math.min(36, unemp + sh.du)).toFixed(2);
       }
 
-      // 3. Advance GDP, Population, Revenues & Reactive Expenditures!
+      // 3. Advance GDP, Population, Revenues (with Corruption efficiency shift) & Reactive Expenditures
       gdp = Math.max(0.5, gdp * (1 + gr / 100));
       pop = Math.max(0.05, pop * (1 + popg / 100));
-      // Revenue scales smoothly with nominal growth + macro tax elasticity; Expenditures react with merciful inflation pass-through!
-      const revStep = 1 + (gr / 100) * 0.96 + Math.max(-0.01, Math.min(0.03, (infl - 2.5) * 0.002));
+      const cpiRevShift = (typeof cpiTaxMult === "function") ? (cpiTaxMult(cpiVal) / Math.max(0.5, cpiTaxMult(prevCpi))) : 1;
+      const revStep = (1 + (gr / 100) * 0.96 + Math.max(-0.01, Math.min(0.03, (infl - 2.5) * 0.002))) * cpiRevShift;
       const expStep = 1 + (prevInfl / 100) * 0.42 + (gr >= 0 ? (gr / 100) * 0.58 : (-gr / 100) * 0.25);
       revVal = Math.max(0.1, revVal * revStep);
       nonIntExp = Math.max(0.1, nonIntExp * expStep);
@@ -12805,34 +13037,82 @@ document.addEventListener("click", e => {
 
     if ($("sim-sum")) {
       $("sim-sum").innerHTML =
-        `<div class="sc"><b>Nominal GDP (${last.yr})</b><span>${fB(last.gdp)} <small class="${gdpChg >= 0 ? "ok-txt" : "dn-txt"}">(${gdpChg >= 0 ? "+" : ""}${f1.format(gdpChg)}%)</small></span></div>` +
+        `<div class="sc"><b>End GDP (${last.yr})</b><span>${fB(last.gdp)} <small class="${gdpChg >= 0 ? "ok-txt" : "dn-txt"}">(${gdpChg >= 0 ? "+" : ""}${f1.format(gdpChg)}%)</small></span></div>` +
         `<div class="sc"><b>GDP per Capita (${last.yr})</b><span>$${f0.format(Math.round(last.cap))}</span></div>` +
         `<div class="sc"><b>Debt / GDP &amp; Rating</b><span>${f1.format(last.dgNow)}% &middot; <span class="cr-b tp-${creditTone(last.cr)}">${last.cr}</span></span></div>` +
         `<div class="sc"><b>FX Reserves (${last.yr})</b><span>${fB(last.fx)}</span></div>` +
-        `<div class="sc"><b>Population &amp; Unemp.</b><span>${fmtPop(last.pop)}M &middot; ${f1.format(last.unemp)}%</span></div>`;
+        `<div class="sc"><b>Corruption &amp; Unemp.</b><span>${cpiPillHtml(last.cpi)} &middot; ${f1.format(last.unemp)}%</span></div>`;
+    }
+
+    // Interactive Year-by-Year Inspector Renderer
+    window.simSelectYearIdx = function (idx) {
+      if (!simLastRows.length) return;
+      const i = Math.max(0, Math.min(simLastRows.length - 1, Math.round(+idx || 0)));
+      const r = simLastRows[i], prev = i > 0 ? simLastRows[i - 1] : null;
+      if ($("sim-ysl")) { $("sim-ysl").max = simLastRows.length - 1; $("sim-ysl").value = i; }
+      if ($("sim-ytag")) $("sim-ytag").innerHTML = "FY " + r.yr + (i === 0 ? " (Start)" : " (Year +" + i + ")") + (r.shockActive ? ' <span class="dn-txt">&#9889; Shock</span>' : "");
+      if ($("sim-ychips")) {
+        $("sim-ychips").querySelectorAll(".sim-ychip").forEach((b, k) => b.classList.toggle("on", k === i));
+      }
+      if ($("sim-tbl")) {
+        $("sim-tbl").querySelectorAll("tbody tr").forEach((tr, k) => tr.classList.toggle("sim-selrow", k === i));
+      }
+      const dGdp = prev ? ((r.gdp / prev.gdp - 1) * 100) : 0;
+      const dDebt = prev ? (r.dgNow - prev.dgNow) : 0;
+      const dFx = prev ? (r.fx - prev.fx) : 0;
+      const kTile = (lbl, val, sub = "") => `<div class="sim-yk"><span>${lbl}</span><b>${val}</b>${sub ? `<small>${sub}</small>` : ""}</div>`;
+      if ($("sim-ycard")) {
+        $("sim-ycard").innerHTML =
+          kTile("Nominal GDP", fB(r.gdp), prev ? `<span class="${dGdp >= 0 ? "ok-txt" : "dn-txt"}">${dGdp >= 0 ? "+" : ""}${f2.format(dGdp)}% YoY</span>` : "Base Year") +
+          kTile("GDP per Capita", "$" + f0.format(Math.round(r.cap)), "Pop: " + fmtPop(r.pop) + "M (" + (r.popg >= 0 ? "+" : "") + f2.format(r.popg) + "%)") +
+          kTile("Real Growth / Infl.", `<span class="${r.gr >= 0 ? "ok-txt" : "dn-txt"}">${r.gr >= 0 ? "+" : ""}${f2.format(r.gr)}%</span> / ${f1.format(r.infl)}%`, "Unemp: " + f1.format(r.unemp) + "%") +
+          kTile("Revenue / Expend.", fB(r.revVal) + " / " + fB(r.totExp), `<span class="${r.balPct >= 0 ? "ok-txt" : "dn-txt"}">Bal: ${r.balPct >= 0 ? "+" : ""}${f2.format(r.balPct)}% (${fB(r.netBal)})</span>`) +
+          kTile("Public Debt", fB(r.debt) + " (" + f1.format(r.dgNow) + "%)", prev ? `<span class="${dDebt <= 0 ? "ok-txt" : "dn-txt"}">${dDebt >= 0 ? "+" : ""}${f1.format(dDebt)} pp · Rate ${r.effRate}%</span>` : "Avg yield " + r.effRate + "%") +
+          kTile("FX Reserves", fB(r.fx), prev ? `<span class="${dFx >= 0 ? "ok-txt" : "dn-txt"}">${dFx >= 0 ? "+" : ""}${fB(dFx)} YoY</span>` : f1.format(r.gdp > 0 ? r.fx / r.gdp * 100 : 0) + "% GDP") +
+          kTile("Credit Rating", `<span class="cr-b tp-${creditTone(r.cr)}">${r.cr}</span>`, "Ceiling: " + (cpiCreditCapIdx(r.cpi) === 0 ? "AAA+" : TIERS0[cpiCreditCapIdx(r.cpi)][0])) +
+          kTile("Corruption Index", cpiPillHtml(r.cpi), cpiTier(r.cpi) + " · Tax " + (((cpiTaxMult(r.cpi) - 1) * 100) >= 0 ? "+" : "") + ((cpiTaxMult(r.cpi) - 1) * 100).toFixed(1) + "%");
+      }
+    };
+
+    if ($("sim-ychips")) {
+      $("sim-ychips").innerHTML = rows.map((r, i) => `<button type="button" class="sim-ychip${i === rows.length - 1 ? " on" : ""}" data-simidx="${i}">${r.yr}${r.shockActive ? "&#9889;" : ""}</button>`).join("");
     }
     if ($("sim-charts")) {
       $("sim-charts").innerHTML =
         simMiniChart(rows, [{ label: "Nominal GDP", fn: r => r.gdp, col: "#1d78d8" }, { label: "Public Debt", fn: r => r.debt, col: "#d94f4f" }, { label: "FX Reserves", fn: r => r.fx, col: "#15a86b" }], "Macro Scale Trajectory ($B)", "$B") +
         simMiniChart(rows, [{ label: "Debt-to-GDP %", fn: r => r.dgNow, col: "#d96a26" }, { label: "GDP Growth %", fn: r => r.gr, col: "#199c68" }, { label: "Budget Bal. %", fn: r => r.balPct, col: "#6b55d6" }], "Fiscal & Growth Ratios (%)", "%");
     }
+    if ($("sim-tbl-cnt")) $("sim-tbl-cnt").textContent = rows.length + " annual snapshots (" + first.yr + "–" + last.yr + ")";
     if ($("sim-tbl")) {
-      $("sim-tbl").innerHTML = `<thead><tr><th>Year</th><th class="r">Nominal GDP</th><th class="r">GDP/Cap</th><th class="r">Growth</th><th class="r">Infl.</th><th class="r">Unemp.</th><th class="r">Pop.</th><th class="r">Budget %</th><th class="r">Debt/GDP</th><th class="r">FX Reserves</th><th>Rating</th></tr></thead><tbody>` +
-        rows.map(r => `<tr>
-          <td><b>${r.yr}</b></td>
+      $("sim-tbl").innerHTML = `<thead><tr><th>Year</th><th class="r">Nominal GDP</th><th class="r">GDP/Cap</th><th class="r">Growth</th><th class="r">Infl.</th><th class="r">Unemp.</th><th class="r">Pop.</th><th class="r">Rev.</th><th class="r">Exp.</th><th class="r">Budget %</th><th class="r">Debt/GDP</th><th class="r">FX Res.</th><th class="r">CPI</th><th>Rating</th></tr></thead><tbody>` +
+        rows.map((r, i) => `<tr data-simidx="${i}">
+          <td><b>${r.yr}</b>${r.shockActive ? ' <span class="dn-txt" title="Hypothetical shock active">&#9889;</span>' : ""}</td>
           <td class="r"><b>${fB(r.gdp)}</b></td>
           <td class="r">$${f0.format(Math.round(r.cap))}</td>
           <td class="r"><span class="${r.gr >= 0 ? "ok-txt" : "dn-txt"}">${r.gr >= 0 ? "+" : ""}${f2.format(r.gr)}%</span></td>
           <td class="r">${f1.format(r.infl)}%</td>
           <td class="r">${f1.format(r.unemp)}%</td>
           <td class="r">${fmtPop(r.pop)}M</td>
+          <td class="r">${fB(r.revVal)}</td>
+          <td class="r">${fB(r.totExp)}</td>
           <td class="r"><span class="${r.balPct >= 0 ? "ok-txt" : "dn-txt"}">${r.balPct >= 0 ? "+" : ""}${f2.format(r.balPct)}%</span></td>
           <td class="r">${f1.format(r.dgNow)}%</td>
           <td class="r">${fB(r.fx)}</td>
+          <td class="r">${cpiPillHtml(r.cpi)}</td>
           <td><span class="cr-b tp-${creditTone(r.cr)}">${r.cr}</span></td>
         </tr>`).join("") + `</tbody>`;
     }
+    // Start inspector at Year +1 (or final year if 1-yr sim) so user immediately sees year-by-year progression!
+    window.simSelectYearIdx(Math.min(1, rows.length - 1));
   }
+
+  if ($("sim-ysl")) $("sim-ysl").oninput = () => window.simSelectYearIdx && window.simSelectYearIdx($("sim-ysl").value);
+  if ($("sim-yprev")) $("sim-yprev").onclick = () => window.simSelectYearIdx && window.simSelectYearIdx((+$("sim-ysl").value || 0) - 1);
+  if ($("sim-ynext")) $("sim-ynext").onclick = () => window.simSelectYearIdx && window.simSelectYearIdx((+$("sim-ysl").value || 0) + 1);
+  document.addEventListener("click", e => {
+    const sc = e.target.closest("[data-simidx]");
+    if (sc && window.simSelectYearIdx) { window.simSelectYearIdx(sc.dataset.simidx); return; }
+  });
 
   window.openSimulatorModal = function (seedIso) {
     const pick = (seedIso && NBY[seedIso]) ? seedIso : (sel && NBY[sel] ? sel : "TUR");
@@ -12847,8 +13127,8 @@ document.addEventListener("click", e => {
   if ($("sim-reset")) $("sim-reset").onclick = () => { loadSimFromNation($("sim-iso").value); runHypotheticalSim(); };
   if ($("sim-csv")) $("sim-csv").onclick = () => {
     if (!simLastRows.length) return;
-    const hdr = "Year,Nominal_GDP_B,GDP_Per_Capita,GDP_Growth_Pct,Inflation_Pct,Unemployment_Pct,Pop_M,Budget_Bal_Pct,Debt_To_GDP_Pct,FX_Reserves_B,Credit_Rating";
-    const csv = [hdr].concat(simLastRows.map(r => [r.yr, r.gdp.toFixed(2), Math.round(r.cap), r.gr, r.infl, r.unemp, r.pop.toFixed(2), r.balPct.toFixed(2), r.dgNow.toFixed(2), r.fx.toFixed(2), r.cr].join(","))).join("\n");
+    const hdr = "Year,Nominal_GDP_B,GDP_Per_Capita,GDP_Growth_Pct,Inflation_Pct,Unemployment_Pct,Pop_M,Revenue_B,Expenditure_B,Budget_Bal_Pct,Debt_To_GDP_Pct,FX_Reserves_B,Corruption_CPI,Credit_Rating";
+    const csv = [hdr].concat(simLastRows.map(r => [r.yr, r.gdp.toFixed(2), Math.round(r.cap), r.gr, r.infl, r.unemp, r.pop.toFixed(2), r.revVal.toFixed(2), r.totExp.toFixed(2), r.balPct.toFixed(2), r.dgNow.toFixed(2), r.fx.toFixed(2), r.cpi, r.cr].join(","))).join("\n");
     const blob = new Blob([csv], { type: "text/csv" });
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "ecodoc_sim_" + ($("sim-iso").value || "nation") + ".csv"; a.click();
   };
