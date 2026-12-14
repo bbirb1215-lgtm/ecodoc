@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta id="vp-meta" name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, user-scalable=yes">
 <title>ECODOC</title>
-<!-- ECODOC v19 · Natural Earth 1:50m HD -->
+<!-- ECODOC v20 · Natural Earth 1:50m HD + GM Goods & Oil-GDP -->
 <meta name="description" content="ECODOC 2008 Global Economic Register — Vista Aero Glass, HD World Map, Pop-Out Leaderboards & GM Suite">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -3237,6 +3237,8 @@ body.dark #sim-tbl tbody tr.sim-selrow{background:rgba(56,148,248,.24) !importan
           <button type="button" class="btn sm" data-demf="declining">Declining</button>
         </span>
         <span class="grow"></span>
+        <button type="button" class="btn gmui" id="dem-ed-oil" title="Quick-edit Crude Oil benchmark price, output &amp; trend">&#9981; Edit Oil ($/bbl)</button>
+        <button type="button" class="btn def gmui" id="dem-add" title="Add a new custom Good, Resource, or Service">+ Add Good / Service</button>
         <button type="button" class="btn lb-pop-btn" data-lbpop="dem" title="Open full-screen searchable leaderboard">&#10530; Pop Out Leaderboard</button>
       </div>
       <div class="sum accented" id="dem-sum"></div>
@@ -4262,7 +4264,7 @@ $("year").onclick = () => act("undo");
 $("year").onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); act("undo"); } };
 
 /* Every advance stores a full copy of the register as it stood in the year being left; undoing restores that copy exactly, so nothing from the settlement or from later changes is left behind */
-const SNAPX = new Set(["snap", "accts", "pl", "co", "cxc", "cxi", "names", "tiers", "tierList", "cnat", "ccur", "isomap", "pli", "ncur", "wealth", "mcov", "fdiov", "actlog", "demov", "locks", "demoov"]);
+const SNAPX = new Set(["snap", "accts", "pl", "co", "cxc", "cxi", "names", "tiers", "tierList", "cnat", "ccur", "isomap", "pli", "ncur", "wealth", "mcov", "fdiov", "actlog", "demov", "demcustom", "locks", "demoov"]);
 function snapTake(y) { const o = {}; for (const k in S) if (!SNAPX.has(k) && S[k] !== undefined) o[k] = S[k]; (S.snap ||= {})[y] = JSON.stringify(o); }
 function snapRestore(y) {
   const raw = S.snap && S.snap[y]; if (!raw) return false;
@@ -6591,6 +6593,7 @@ function nwEco(iso, n, x) {
     `<tr><th>Assigned currency</th><td class="r">${GM ? fSel({ op: "ncur" }, CUR.slice().sort((a, b) => a.code.localeCompare(b.code)).map(c => [c.code, c.code + " — " + c.name]), n.cur, true) : esc(n.cur)}</td></tr>`,
     R("HDI (0.000 - 1.000)", { op: "nat", k: "hdi" }, +n.hdi.toFixed(3), GM),
     R("Corruption Index (0-100)", { op: "nat", k: "cpi" }, +n.cpi.toFixed(1), GM),
+    (() => { const od = (typeof OIL_NET_DEP !== "undefined" && OIL_NET_DEP[iso]) || 0; const oe = typeof oilPriceGrowthEffect === "function" ? oilPriceGrowthEffect(iso, S.year) : 0; const os = typeof oilMarketState === "function" ? oilMarketState(S.year) : { price: 31.5 }; return od ? `<tr><th>Oil Price GDP Impact (${f2.format(os.price)}/bbl)</th><td class="r"><span class="tpill tp-${oe >= 0 ? "g" : "r"}">${oe >= 0 ? "+" : ""}${f2.format(oe)}% target GDP</span> <span class="muted" style="font-size:10.5px">(${od > 0 ? "Oil Exporter" : "Net Importer"})</span></td></tr>` : ""; })(),
     `<tr><th>Governance Effect (CPI)</th><td class="r">${cpiPillHtml(n.cpi)} <span class="muted" style="font-size:11px">Tax ${((cpiTaxMult(n.cpi)-1)*100)>=0?"+":""}${((cpiTaxMult(n.cpi)-1)*100).toFixed(1)}% &middot; Cap ${cpiCreditCapIdx(n.cpi)===0?"AAA+":TIERS0[cpiCreditCapIdx(n.cpi)][0]}</span></td></tr>`,
     R("Unemployment rate", { op: "nat", k: "unemp" }, +n.unemp.toFixed(2), GM, "%"),
     R("Budget balance (% GDP)", { op: "nat", k: "budg" }, +n.budg.toFixed(2), GM, "%"),
@@ -11824,6 +11827,45 @@ function exportDemandSignal(iso, prevY) {
   return Math.max(-1.6, Math.min(1.8, ((wSum / tot) - 1.8) * 0.36));
 }
 
+
+/* 2B. LIVE OIL PRICE & AVAILABILITY -> MAJOR OIL-PRODUCER & IMPORTER GDP GROWTH ENGINE */
+const OIL_NET_DEP = {
+  /* Positive = net crude oil exporter dependence (% GDP sensitivity); Negative = net oil importer exposure (nuclear powers DEU/FRA heavily shielded!) */
+  LBY: 1.00, GNQ: 0.98, KWT: 0.92, AGO: 0.90, COG: 0.88, SAU: 0.85, IRQ: 0.82, VEN: 0.80,
+  QAT: 0.78, GAB: 0.76, OMN: 0.75, DZA: 0.72, NGA: 0.68, IRN: 0.66, ARE: 0.62, TCD: 0.60,
+  SDN: 0.55, BHR: 0.50, ECU: 0.48, TTO: 0.48, NOR: 0.42, SU: 0.34, COL: 0.24, CAN: 0.22,
+  MEX: 0.22, MYS: 0.20, SYR: 0.18, EGY: 0.14, BRA: 0.12, ARG: 0.10, GBR: 0.08, VNM: 0.10,
+  /* Major Net Oil Importers */
+  KOR: -0.26, JPN: -0.24, IND: -0.22, THA: -0.22, PHL: -0.20, CHN: -0.18, GRC: -0.18,
+  TUR: -0.16, ITA: -0.16, ESP: -0.16, PRT: -0.16, CHL: -0.16, MAR: -0.16, TUN: -0.14,
+  LKA: -0.18, LBN: -0.18, JAM: -0.18, DOM: -0.16, URY: -0.14, POL: -0.12, HUN: -0.12,
+  SVK: -0.12, BGR: -0.14, ROU: -0.10, YUG: -0.10, USA: -0.12, BEL: -0.10, NLD: -0.08,
+  IRL: -0.10, FIN: -0.08, SWE: -0.06, FRA: -0.06, DEU: -0.04, CHE: -0.06, EAF: -0.14, ZAF: -0.12
+};
+function oilMarketState(y = S.year) {
+  let price = 31.50, sup = 90.1;
+  if (typeof computeGlobalDemand === "function") {
+    const dem = computeGlobalDemand(y);
+    if (dem && dem.byKey && dem.byKey.OIL) {
+      price = +dem.byKey.OIL.priceNow || 31.50;
+      sup = +dem.byKey.OIL.supNow || 90.1;
+    }
+  }
+  // Mid-cycle petro-state fiscal/GDP reference benchmark = $58/bbl & 85 M bbl/d tight equilibrium.
+  // Cheaper & more abundant oil compresses oil-exporter growth; higher & scarcer oil boosts oil-exporter growth!
+  const priceLog = Math.log(Math.max(8, price) / 58.0);
+  const availDrag = Math.max(-0.45, Math.min(0.65, (sup - 85.0) * 0.028));
+  const signal = Math.max(-2.4, Math.min(2.4, priceLog * 1.45 - availDrag));
+  return { price, sup, signal };
+}
+function oilPriceGrowthEffect(iso, y = S.year) {
+  const dep = OIL_NET_DEP[iso] || 0;
+  if (!dep) return 0;
+  const st = oilMarketState(y);
+  // Bounded & merciful: max -2.20% drag / +2.40% boom on equilibrium GDP growth for ultra-petro-states
+  return +Math.max(-2.20, Math.min(2.40, dep * st.signal * 1.35)).toFixed(2);
+}
+
 /* 3. DYNAMIC & LOCKABLE REAL GDP GROWTH ENGINE (Exact 2008 baseline; mercifully damped equilibrium in 2009+) */
 var _dynGdpMemo = {};
 function clearDynGrowthMemo() {
@@ -11839,7 +11881,7 @@ function dynamicGrowthOf(iso, y) {
   if (isStatFrozen(iso, "gr")) {
     return +baseGrowthOf(iso, y).toFixed(2);
   }
-  const mKey = iso + ":" + y + ":" + (S.shocks ? S.shocks.length : 0) + ":" + (S.demov ? Object.keys(S.demov).length : 0);
+  const mKey = iso + ":" + y + ":" + (S.shocks ? S.shocks.length : 0) + ":" + (S.demov ? JSON.stringify(S.demov) : "");
   if (mKey in _dynGdpMemo) return _dynGdpMemo[mKey];
 
   const prevY = y - 1;
@@ -11889,8 +11931,10 @@ function dynamicGrowthOf(iso, y) {
   // E) Governance & Corruption Productivity Factor (clean institutions reward capital efficiency; high corruption creates drag)
   const cpiPrev = typeof cpiOf === "function" ? cpiOf(iso, prevY) : 55;
   const cpiTilt = cpiPrev >= 72 ? Math.min(0.32, (cpiPrev - 72) * 0.015) : (cpiPrev < 38 ? -Math.min(0.45, (38 - cpiPrev) * 0.018) : 0);
+  // F) Live Crude Oil Price & Availability Feedback (cheaper/more abundant oil drags oil-exporters & aids importers; pricier/scarcer oil boosts exporters!)
+  const oilTilt = typeof oilPriceGrowthEffect === "function" ? oilPriceGrowthEffect(iso, prevY) : 0;
   // Merciful equilibrium pull: smoothly moves 30% toward target each year (prevents sudden whiplash!)
-  const targetG = convTarget + taxTilt + tradeTilt + expDemTilt + fdiTilt + inflTilt + debtTilt + cpiTilt;
+  const targetG = convTarget + taxTilt + tradeTilt + expDemTilt + fdiTilt + inflTilt + debtTilt + cpiTilt + oilTilt;
   const step = Math.max(-1.15, Math.min(1.15, (targetG - prevG) * 0.30));
   const sh = typeof shockEffect === "function" ? shockEffect(iso, y).dg : 0;
   const out = +Math.max(-6.5, Math.min(11.5, prevG + step + sh)).toFixed(2);
@@ -12382,11 +12426,11 @@ function fmtSupply(it) {
   return `<b>${num}</b> <span class="muted">${esc(it.supUnit)}</span>`;
 }
 
-/* Override computeGlobalDemand with full v11 Supply, Demand, Dynamic Unit Price & Production Coupling! */
+/* Override computeGlobalDemand with full Supply, Demand, Dynamic Unit Price, Production Coupling & Full GM Editing! */
 computeGlobalDemand = function (y = S.year) {
   if (!_DEM_CACHE) _DEM_CACHE = {};
-  const shKey = (S.shocks || []).map(x => x.id + ":" + x.sev).join(",") + "|" + (S.demov ? JSON.stringify(S.demov) : "");
-  const cKey = "v11|" + y + "|" + shKey + "|" + (E && E.nat ? E.nat.length : 0);
+  const shKey = (S.shocks || []).map(x => x.id + ":" + x.sev).join(",") + "|" + (S.demov ? JSON.stringify(S.demov) : "") + "|" + (S.demcustom ? JSON.stringify(S.demcustom) : "");
+  const cKey = "v20|" + y + "|" + shKey + "|" + (E && E.nat ? E.nat.length : 0);
   if (_DEM_CACHE[cKey]) return _DEM_CACHE[cKey];
 
   const chMap = {};
@@ -12398,7 +12442,6 @@ computeGlobalDemand = function (y = S.year) {
       if (!d || !NBY[iso]) continue;
       const scM = dyn ? tradeDynScale(iso, "OTH", "M") : 1;
       const scX = dyn ? tradeDynScale(iso, "OTH", "X") : 1;
-      // Use baseGrowthOf / prior-year growth safely to avoid circular recursion with dynamicGrowthOf
       const gNow = y <= BASE ? (GR08[iso] ?? 2.4) : (typeof baseGrowthOf === "function" ? baseGrowthOf(iso, y) : 2.4);
       if (d.M) {
         for (const [code, pair] of Object.entries(d.M)) {
@@ -12439,97 +12482,156 @@ computeGlobalDemand = function (y = S.year) {
     if (typeof raw === "number") return { d: raw, s: null };
     return raw;
   };
+  const applyMetaOv = (it, ov) => {
+    if (!ov) return it;
+    if (ov.name && String(ov.name).trim()) it.name = String(ov.name).trim();
+    if (ov.kind && ["Resource", "Goods", "Service"].includes(ov.kind)) it.kind = ov.kind;
+    if (ov.fam) it.fam = ov.fam;
+    if (ov.pUnit && String(ov.pUnit).trim()) it.pUnit = String(ov.pUnit).trim();
+    if (ov.supUnit && String(ov.supUnit).trim() && it.kind !== "Service") it.supUnit = String(ov.supUnit).trim();
+    if (ov.note != null && String(ov.note).trim() !== "") it.note = String(ov.note).trim();
+    if (Array.isArray(ov.topExps) && ov.topExps.length) it.topExps = ov.topExps.slice(0, 5);
+    if (Array.isArray(ov.topImps) && ov.topImps.length) it.topImps = ov.topImps.slice(0, 5);
+    if (ov.vol != null && isFinite(+ov.vol) && +ov.vol > 0) {
+      it.imp = (+ov.vol) * 1e9;
+      it.exp = it.imp * (1 + ((it.supTrend || 0) - (it.trend || 0)) * 0.012);
+    }
+    if (it.kind === "Service") { it.supNow = null; it.supUnit = "Elastic"; it.bal = "Elastic"; }
+    it.edited = true;
+    return it;
+  };
 
   const items = [];
 
-  // A) Strategic Physical Resources (Crude Oil w/ Free Iran+Venezuela, Rare Earths, PGMs, Lithium, Uranium, Gas, Nuclear Grid)
+  // A) Strategic Physical Resources
   for (const r of STRATEGIC_RESOURCES) {
+    const ov = getOv(r.key);
+    if (ov && ov.hidden) continue;
     const gImp = r.topImp.reduce((t, iso) => t + (typeof baseGrowthOf === "function" ? baseGrowthOf(iso, y) : 2.5), 0) / r.topImp.length;
     const gExp = r.topExp.reduce((t, iso) => t + (typeof baseGrowthOf === "function" ? baseGrowthOf(iso, y) : 2.5), 0) / r.topExp.length;
-    const ov = getOv(r.key);
     let demT = r.baseDem + (gImp - 2.6) * 0.45 + shSum(r.shDem);
     let supT = r.baseSup + (gExp - 2.6) * 0.42 + shSum(r.shSup);
-    if (ov && isFinite(ov.d)) demT = +ov.d;
-    if (ov && isFinite(ov.s)) supT = +ov.s;
-    demT = +Math.max(-9.5, Math.min(13.5, demT)).toFixed(2);
-    supT = +Math.max(-12.0, Math.min(12.0, supT)).toFixed(2);
+    if (ov && ov.d != null && isFinite(+ov.d)) demT = +ov.d;
+    if (ov && ov.s != null && isFinite(+ov.s)) supT = +ov.s;
+    demT = +Math.max(-15, Math.min(25, demT)).toFixed(2);
+    supT = +Math.max(-20, Math.min(25, supT)).toFixed(2);
 
-    // Physical supply evolves with exporting-nation production; unit price responds dynamically to Demand vs Supply!
-    const supNow = r.supNum * Math.pow(1 + supT / 100, yrs) * (ov && isFinite(ov.s) && yrs === 0 ? (1 + (ov.s - r.baseSup) / 100) : 1);
+    const baseSup0 = (ov && ov.sup != null && isFinite(+ov.sup) && +ov.sup > 0) ? +ov.sup : r.supNum;
+    const supNow = baseSup0 * Math.pow(1 + supT / 100, yrs) * (ov && ov.s != null && isFinite(+ov.s) && yrs === 0 && !(ov.sup > 0) ? (1 + (+ov.s - r.baseSup) / 100) : 1);
     const gap = demT - supT;
-    const yrFactor = Math.max(1, yrs);
-    // Live dynamic price reacts immediately to GM Supply/Demand tuning & active shocks, and smoothly over multi-year runs!
     const shockGap = shSum(r.shDem) - shSum(r.shSup);
-    const ovGap = (ov && isFinite(ov.d) ? (ov.d - r.baseDem) : 0) - (ov && isFinite(ov.s) ? (ov.s - r.baseSup) : 0);
-    const cumMove = (yrs > 0 ? Math.max(-0.48, Math.min(1.15, (gap / 100) * r.elast * Math.min(4.2, yrs * 0.85))) : 0)
-                  + Math.max(-0.42, Math.min(0.85, ((shockGap + ovGap) / 100) * r.elast * 0.95));
-    const priceNow = Math.max(r.price08 * 0.32, r.price08 * (1 + cumMove));
+    const ovGap = (ov && ov.d != null && isFinite(+ov.d) ? (+ov.d - r.baseDem) : 0) - (ov && ov.s != null && isFinite(+ov.s) ? (+ov.s - r.baseSup) : 0);
+    const supShiftGap = (ov && ov.sup > 0) ? -((ov.sup / r.supNum - 1) * 18) : 0;
+    const cumMove = (yrs > 0 ? Math.max(-0.52, Math.min(1.45, (gap / 100) * r.elast * Math.min(4.5, yrs * 0.85))) : 0)
+                  + Math.max(-0.48, Math.min(1.15, ((shockGap + ovGap + supShiftGap) / 100) * r.elast * 0.95));
+    const anchorP = (ov && ov.price != null && isFinite(+ov.price) && +ov.price > 0) ? +ov.price : r.price08;
+    const priceNow = (ov && ov.price != null && isFinite(+ov.price) && +ov.price > 0)
+      ? Math.max(anchorP * 0.25, anchorP * (1 + (yrs > 0 ? Math.max(-0.52, Math.min(1.45, (gap / 100) * r.elast * Math.min(4.5, yrs * 0.85))) : 0) + Math.max(-0.4, Math.min(0.85, (shockGap / 100) * r.elast * 0.9))))
+      : Math.max(r.price08 * 0.28, r.price08 * (1 + cumMove));
     const volNow = r.vol08 * Math.pow(1 + Math.max(-0.04, demT / 100), yrs) * (priceNow / r.price08);
     const bal = gap >= 2.8 ? "Acute Deficit" : gap >= 0.8 ? "Tight Supply" : gap >= -0.8 ? "Balanced" : "Ample Supply";
     const status = demT >= 4.0 ? "Surging" : demT >= 1.4 ? "Growing" : demT >= -0.4 ? "Stable" : "Declining";
 
-    items.push({
+    items.push(applyMetaOv({
       key: r.key, name: r.name, kind: "Resource", fam: r.fam,
       imp: volNow, exp: volNow * (1 + (supT - demT) * 0.015),
       sup08: r.supNum, supNow, supUnit: r.supUnit, supTrend: supT,
       price08: r.price08, priceNow, pUnit: r.pUnit, priceChg: +((priceNow / r.price08 - 1) * 100).toFixed(1),
       trend: demT, bal, status, note: r.note, topImps: r.topImp.slice(0, 3), topExps: r.topExp.slice(0, 3)
-    });
+    }, ov));
   }
 
-  // B) All 134-Nation HS Trade Product Chapters (with real 2008 supply, production-linked capacity & dynamic unit prices!)
+  // B) All 129-Nation HS Trade Product Chapters
   for (const e of Object.values(chMap)) {
+    const ov = getOv(e.key);
+    if (ov && ov.hidden) continue;
     const meta = (GOODS_STRUCT && GOODS_STRUCT[e.key]) || { base: 0.9, sh: {} };
     const ps = HS_PRICE_SUP[e.key] || { supNum: Math.max(1.2, +(e.exp / 2.2e9).toFixed(1)), supUnit: "Mt/yr", price08: 2200, pUnit: "$/t", elast: 1.4, baseDem: meta.base, baseSup: 1.6 };
     const avgImpG = e.imp > 0 ? (e.wG / e.imp) : 2.5;
     const avgExpG = e.exp > 0 ? (e.wXG / e.exp) : 2.5;
-    const ov = getOv(e.key);
     let demT = (ps.baseDem != null ? ps.baseDem : meta.base) + (avgImpG - 2.6) * 0.48 + shSum(meta.sh);
     let supT = (ps.baseSup != null ? ps.baseSup : 1.7) + (avgExpG - 2.6) * 0.45 - (e.key === "27" ? shSum({ oil: 4.5 }) : 0);
-    if (ov && isFinite(ov.d)) demT = +ov.d;
-    if (ov && isFinite(ov.s)) supT = +ov.s;
-    demT = +Math.max(-9.5, Math.min(13.5, demT)).toFixed(2);
-    supT = +Math.max(-10.0, Math.min(12.0, supT)).toFixed(2);
+    if (ov && ov.d != null && isFinite(+ov.d)) demT = +ov.d;
+    if (ov && ov.s != null && isFinite(+ov.s)) supT = +ov.s;
+    demT = +Math.max(-15, Math.min(25, demT)).toFixed(2);
+    supT = +Math.max(-20, Math.min(25, supT)).toFixed(2);
 
-    const supNow = ps.supNum * Math.pow(1 + supT / 100, yrs) * (ov && isFinite(ov.s) && yrs === 0 ? (1 + (ov.s - (ps.baseSup || 1.6)) / 100) : 1);
+    const baseSup0 = (ov && ov.sup != null && isFinite(+ov.sup) && +ov.sup > 0) ? +ov.sup : ps.supNum;
+    const supNow = baseSup0 * Math.pow(1 + supT / 100, yrs) * (ov && ov.s != null && isFinite(+ov.s) && yrs === 0 && !(ov.sup > 0) ? (1 + (+ov.s - (ps.baseSup || 1.6)) / 100) : 1);
     const gap = demT - supT;
-    const ovGap = (ov && isFinite(ov.d) ? (ov.d - (ps.baseDem || meta.base)) : 0) - (ov && isFinite(ov.s) ? (ov.s - (ps.baseSup || 1.6)) : 0);
-    const cumMove = (yrs > 0 ? Math.max(-0.42, Math.min(0.95, (gap / 100) * (ps.elast || 1.4) * Math.min(4.0, yrs * 0.8))) : 0)
-                  + Math.max(-0.38, Math.min(0.75, ((shSum(meta.sh) + ovGap) / 100) * (ps.elast || 1.4) * 0.85));
-    const priceNow = Math.max(ps.price08 * 0.35, ps.price08 * (1 + cumMove));
+    const ovGap = (ov && ov.d != null && isFinite(+ov.d) ? (+ov.d - (ps.baseDem || meta.base)) : 0) - (ov && ov.s != null && isFinite(+ov.s) ? (+ov.s - (ps.baseSup || 1.6)) : 0);
+    const supShiftGap = (ov && ov.sup > 0) ? -((ov.sup / ps.supNum - 1) * 16) : 0;
+    const cumMove = (yrs > 0 ? Math.max(-0.45, Math.min(1.15, (gap / 100) * (ps.elast || 1.4) * Math.min(4.0, yrs * 0.8))) : 0)
+                  + Math.max(-0.42, Math.min(0.95, ((shSum(meta.sh) + ovGap + supShiftGap) / 100) * (ps.elast || 1.4) * 0.85));
+    const anchorP = (ov && ov.price != null && isFinite(+ov.price) && +ov.price > 0) ? +ov.price : ps.price08;
+    const priceNow = (ov && ov.price != null && isFinite(+ov.price) && +ov.price > 0)
+      ? Math.max(anchorP * 0.30, anchorP * (1 + (yrs > 0 ? Math.max(-0.45, Math.min(1.15, (gap / 100) * (ps.elast || 1.4) * Math.min(4.0, yrs * 0.8))) : 0)))
+      : Math.max(ps.price08 * 0.35, ps.price08 * (1 + cumMove));
     const topImps = Object.entries(e.imps).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]);
     const topExps = Object.entries(e.exps).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]);
     const bal = gap >= 2.5 ? "Acute Deficit" : gap >= 0.7 ? "Tight Supply" : gap >= -0.7 ? "Balanced" : "Ample Supply";
     const status = demT >= 3.5 ? "Surging" : demT >= 1.2 ? "Growing" : demT >= -0.4 ? "Stable" : "Declining";
 
-    items.push({
+    items.push(applyMetaOv({
       key: e.key, name: e.name, kind: "Goods", fam: oecFamilyOf(e.key, "Goods"),
       imp: e.imp * (priceNow / ps.price08), exp: e.exp * (priceNow / ps.price08),
       sup08: ps.supNum, supNow, supUnit: ps.supUnit, supTrend: supT,
       price08: ps.price08, priceNow, pUnit: ps.pUnit, priceChg: +((priceNow / ps.price08 - 1) * 100).toFixed(1),
       trend: demT, bal, status, note: ps.note || "", topImps, topExps
-    });
+    }, ov));
   }
 
-  // C) Global Services (No finite physical supply -> Elastic; dynamic service rates!)
+  // C) Global Services
   for (const sv of SERVICE_SECTORS) {
-    const gAvg = sv.topImp.reduce((t, iso) => t + (typeof baseGrowthOf === "function" ? baseGrowthOf(iso, y) : 2.5), 0) / sv.topImp.length;
     const ov = getOv(sv.key);
+    if (ov && ov.hidden) continue;
+    const gAvg = sv.topImp.reduce((t, iso) => t + (typeof baseGrowthOf === "function" ? baseGrowthOf(iso, y) : 2.5), 0) / sv.topImp.length;
     let demT = sv.base + (gAvg - 2.5) * 0.50 + shSum(sv.sh);
-    if (ov && isFinite(ov.d)) demT = +ov.d;
-    demT = +Math.max(-9.5, Math.min(12.5, demT)).toFixed(2);
+    if (ov && ov.d != null && isFinite(+ov.d)) demT = +ov.d;
+    demT = +Math.max(-15, Math.min(25, demT)).toFixed(2);
     const pm = SVC_PRICE_META[sv.key] || { price08: 100, pUnit: "idx (08=100)", elast: 1.0 };
-    const priceNow = Math.max(pm.price08 * 0.45, pm.price08 * (1 + Math.max(-0.35, Math.min(0.65, ((demT - 1.5) / 100) * pm.elast * Math.max(0.8, Math.min(3.5, yrs || 0.5))))));
+    const anchorP = (ov && ov.price != null && isFinite(+ov.price) && +ov.price > 0) ? +ov.price : pm.price08;
+    const priceNow = (ov && ov.price != null && isFinite(+ov.price) && +ov.price > 0)
+      ? Math.max(anchorP * 0.40, anchorP * (1 + (yrs > 0 ? Math.max(-0.35, Math.min(0.65, ((demT - 1.5) / 100) * pm.elast * Math.min(3.5, yrs))) : 0)))
+      : Math.max(pm.price08 * 0.45, pm.price08 * (1 + Math.max(-0.35, Math.min(0.65, ((demT - 1.5) / 100) * pm.elast * Math.max(0.8, Math.min(3.5, yrs || 0.5))))));
     const vol = sv.vol08 * Math.pow(1 + Math.max(-0.04, demT / 100), yrs);
     const status = demT >= 3.2 ? "Surging" : demT >= 1.2 ? "Growing" : demT >= -0.4 ? "Stable" : "Declining";
 
-    items.push({
+    items.push(applyMetaOv({
       key: sv.key, name: sv.name, kind: "Service", fam: "services",
       imp: vol, exp: vol * 0.98,
       sup08: null, supNow: null, supUnit: "Elastic", supTrend: demT,
       price08: pm.price08, priceNow, pUnit: pm.pUnit, priceChg: +((priceNow / pm.price08 - 1) * 100).toFixed(1),
       trend: demT, bal: "Elastic", status, note: "Service sector — capacity scales dynamically with global demand & skilled labor.", topImps: sv.topImp.slice(0, 3), topExps: sv.topExp.slice(0, 3)
-    });
+    }, ov));
+  }
+
+  // D) GM-Added Custom Goods, Resources & Services
+  for (const c of (S.demcustom || [])) {
+    if (!c || !c.key) continue;
+    const ov = getOv(c.key);
+    const isSvc = (ov && ov.kind ? ov.kind : c.kind) === "Service";
+    const demT = +Math.max(-15, Math.min(25, (ov && ov.d != null && isFinite(+ov.d)) ? +ov.d : (+c.trend || 2.0))).toFixed(2);
+    const supT = isSvc ? demT : +Math.max(-20, Math.min(25, (ov && ov.s != null && isFinite(+ov.s)) ? +ov.s : (+c.supTrend || 1.5))).toFixed(2);
+    const baseP = Math.max(0.01, +c.price08 || 100);
+    const anchorP = (ov && ov.price != null && isFinite(+ov.price) && +ov.price > 0) ? +ov.price : baseP;
+    const gap = demT - supT;
+    const priceNow = Math.max(anchorP * 0.25, anchorP * (1 + (yrs > 0 ? Math.max(-0.45, Math.min(1.2, (gap / 100) * 1.8 * Math.min(4, yrs * 0.8))) : 0)));
+    const baseSup0 = isSvc ? null : ((ov && ov.sup != null && isFinite(+ov.sup) && +ov.sup > 0) ? +ov.sup : (+c.sup08 || 10));
+    const supNow = isSvc ? null : baseSup0 * Math.pow(1 + supT / 100, yrs);
+    const baseVol = ((ov && ov.vol != null && isFinite(+ov.vol) && +ov.vol > 0) ? +ov.vol : (+c.volB || 50)) * 1e9;
+    const volNow = baseVol * Math.pow(1 + Math.max(-0.04, demT / 100), yrs);
+    const bal = isSvc ? "Elastic" : (gap >= 2.5 ? "Acute Deficit" : gap >= 0.7 ? "Tight Supply" : gap >= -0.7 ? "Balanced" : "Ample Supply");
+    const status = demT >= 3.5 ? "Surging" : demT >= 1.2 ? "Growing" : demT >= -0.4 ? "Stable" : "Declining";
+
+    items.push(applyMetaOv({
+      key: c.key, name: c.name, kind: c.kind || "Goods", fam: c.fam || (isSvc ? "services" : "energy"),
+      imp: volNow, exp: volNow * 0.98, sup08: c.sup08 || null, supNow, supUnit: isSvc ? "Elastic" : (c.supUnit || "Mt/yr"),
+      supTrend: supT, price08: baseP, priceNow, pUnit: c.pUnit || "$/t",
+      priceChg: +((priceNow / baseP - 1) * 100).toFixed(1), trend: demT, bal, status,
+      note: c.note || "", topImps: Array.isArray(c.topImps) ? c.topImps : ["USA", "CHN", "DEU"],
+      topExps: Array.isArray(c.topExps) ? c.topExps : ["USA", "DEU", "JPN"], custom: true
+    }, ov));
   }
 
   const byKey = Object.fromEntries(items.map(it => [it.key, it]));
@@ -12693,7 +12795,7 @@ function renderOecTreemap(allItems, container) {
   }
 }
 
-/* Override renderDemand with full Goods & Services OEC Treemap + Supply + Unit Prices table! */
+/* Override renderDemand with full Goods & Services OEC Treemap + Inline GM Price/Supply/Demand Editing + Oil Growth Readout! */
 renderDemand = function () {
   const dem = computeGlobalDemand(S.year);
   const qv = ($("dem-q") ? $("dem-q").value : "").trim().toLowerCase();
@@ -12720,10 +12822,12 @@ renderDemand = function () {
   const fastGrow = all.slice().sort((a, b) => b.trend - a.trend)[0];
   const totImp = all.reduce((s, r) => s + r.imp, 0);
   const fT = v => Math.abs(v) >= 1e12 ? "$" + f2.format(v / 1e12) + "T" : "$" + f1.format(v / 1e9) + "B";
+  const sauEff = typeof oilPriceGrowthEffect === "function" ? oilPriceGrowthEffect("SAU", S.year) : 0;
+  const jpnEff = typeof oilPriceGrowthEffect === "function" ? oilPriceGrowthEffect("JPN", S.year) : 0;
 
   if ($("dem-sum")) {
     $("dem-sum").innerHTML =
-      `<div class="sc"><b>Crude Oil Benchmark</b><span>${oil ? fmtUnitPrice(oil.priceNow, oil.pUnit) : "$31.50/bbl"}</span></div>` +
+      `<div class="sc"><b>Crude Oil Benchmark</b><span>${oil ? fmtUnitPrice(oil.priceNow, oil.pUnit) : "$31.50/bbl"}</span><small style="font-size:10.5px;color:var(--muted)">Exporters: <b class="${sauEff >= 0 ? "ok-txt" : "dn-txt"}">${sauEff >= 0 ? "+" : ""}${f2.format(sauEff)}%</b> &middot; Importers: <b class="${jpnEff >= 0 ? "ok-txt" : "dn-txt"}">${jpnEff >= 0 ? "+" : ""}${f2.format(jpnEff)}%</b></small></div>` +
       `<div class="sc"><b>Rare Earths (Extreme)</b><span class="ok-txt">${ree ? fmtUnitPrice(ree.priceNow, ree.pUnit) + " (+" + f1.format(ree.trend) + "%)" : "$118/kg"}</span></div>` +
       `<div class="sc"><b>Gold / Precious Metals</b><span class="ok-txt">${gold ? fmtUnitPrice(gold.priceNow, gold.pUnit) + " (+" + f1.format(gold.trend) + "%)" : "$965/oz"}</span></div>` +
       `<div class="sc"><b>Fastest Rising Sector</b><span class="ok-txt">${fastGrow ? esc(clip(fastGrow.name, 22)) + " (+" + f1.format(fastGrow.trend) + "%)" : "—"}</span></div>` +
@@ -12735,56 +12839,204 @@ renderDemand = function () {
   const maxImp = Math.max(1, ...rows.map(r => r.imp));
   const natFlags = list => list.map(iso => `<span title="${esc((NBY[iso] && NBY[iso].name) || iso)}" style="display:inline-flex;align-items:center;gap:3px;margin-right:4px">${flagHtml(iso, "sm")}<span style="font-size:11px">${iso}</span></span>`).join("");
   if ($("tbl-dem")) {
-    $("tbl-dem").innerHTML = `<thead><tr><th>#</th><th>Good / Resource / Service</th><th>Type</th><th class="r">2008+ Physical Supply</th><th class="r">Live Unit Price</th><th class="r">Global Volume</th><th class="r">Demand YoY</th><th>Balance</th><th>Top Producers</th><th></th></tr></thead><tbody>` +
-      rows.map((r, i) => `<tr>
-        <td class="muted">${i + 1}</td>
-        <td><b>${esc(r.name)}</b> <span class="iso-b">${esc(r.kind === "Service" ? "SRV" : (r.kind === "Resource" ? r.key : "HS " + r.key))}</span>${r.note ? `<div class="muted" style="font-size:10.5px;max-width:290px;white-space:normal">${esc(r.note)}</div>` : ""}</td>
-        <td><span class="sec-pill">${esc(r.kind)}</span></td>
-        <td class="r" style="white-space:nowrap">${fmtSupply(r)}</td>
-        <td class="r" style="white-space:nowrap"><b>${esc(fmtUnitPrice(r.priceNow, r.pUnit))}</b>${Math.abs(r.priceChg) >= 0.5 ? ` <span class="${r.priceChg >= 0 ? "ok-txt" : "dn-txt"}" style="font-size:10.5px">(${r.priceChg >= 0 ? "+" : ""}${r.priceChg}%)</span>` : ""}</td>
-        <td class="r"><div class="mc-cell"><b>${fT(r.imp)}</b><span class="mc-mini"><i style="width:${(r.imp / maxImp * 100).toFixed(1)}%"></i></span></div></td>
-        <td class="r"><span class="tpill tp-${r.trend >= 1.4 ? "g" : r.trend < 0 ? "r" : "o"}">${r.trend >= 0 ? "&#9650; +" : "&#9660; "}${f1.format(r.trend)}%</span></td>
-        <td><span class="bdg-pill ${r.bal.includes("Deficit") || r.bal === "Tight Supply" ? "dn" : r.bal === "Ample Supply" ? "ok" : "neu"}">${esc(r.bal)}</span></td>
-        <td style="white-space:nowrap">${natFlags(r.topExps)}</td>
-        <td class="r">${GM ? `<button type="button" class="btn sm" data-dem-ed="${esc(r.key)}">Tune</button>` : ""}</td>
-      </tr>`).join("") + `</tbody>`;
+    $("tbl-dem").innerHTML = `<thead><tr><th>#</th><th>Good / Resource / Service</th><th>Type</th><th class="r">Physical Supply</th><th class="r">Live Unit Price</th><th class="r">Global Volume</th><th class="r">Demand YoY</th><th>Balance</th><th>Top Producers</th><th></th></tr></thead><tbody>` +
+      rows.map((r, i) => {
+        const supCell = GM && r.kind !== "Service"
+          ? `<input class="rate fg" style="width:66px" data-dem-in="sup" data-dem-k="${esc(r.key)}" value="${r.supNow >= 100 ? +r.supNow.toFixed(1) : +r.supNow.toFixed(2)}" inputmode="decimal" title="Edit physical supply (${esc(r.supUnit)})"> <span class="muted" style="font-size:10.5px">${esc(r.supUnit)}</span>`
+          : fmtSupply(r);
+        const priceCell = GM
+          ? `<input class="rate fg" style="width:72px" data-dem-in="price" data-dem-k="${esc(r.key)}" value="${r.priceNow >= 100 ? +r.priceNow.toFixed(1) : +r.priceNow.toFixed(2)}" inputmode="decimal" title="Edit live unit price (${esc(r.pUnit)})"> <span class="muted" style="font-size:10.5px">${esc(r.pUnit)}</span>`
+          : `<b>${esc(fmtUnitPrice(r.priceNow, r.pUnit))}</b>${Math.abs(r.priceChg) >= 0.5 ? ` <span class="${r.priceChg >= 0 ? "ok-txt" : "dn-txt"}" style="font-size:10.5px">(${r.priceChg >= 0 ? "+" : ""}${r.priceChg}%)</span>` : ""}`;
+        const trendCell = GM
+          ? `<input class="rate fg" style="width:56px" data-dem-in="d" data-dem-k="${esc(r.key)}" value="${+r.trend.toFixed(1)}" inputmode="decimal" title="Edit YoY demand trend (%)">% `
+          : `<span class="tpill tp-${r.trend >= 1.4 ? "g" : r.trend < 0 ? "r" : "o"}">${r.trend >= 0 ? "&#9650; +" : "&#9660; "}${f1.format(r.trend)}%</span>`;
+        return `<tr>
+          <td class="muted">${i + 1}</td>
+          <td><b>${esc(r.name)}</b> <span class="iso-b">${esc(r.kind === "Service" ? "SRV" : (r.kind === "Resource" ? r.key : "HS " + r.key))}</span>${r.custom ? ' <span class="bdg-pill ok" style="font-size:9.5px">Custom</span>' : (r.edited ? ' <span class="bdg-pill neu" style="font-size:9.5px">Edited</span>' : "")}${r.note ? `<div class="muted" style="font-size:10.5px;max-width:290px;white-space:normal">${esc(r.note)}</div>` : ""}</td>
+          <td><span class="sec-pill">${esc(r.kind)}</span></td>
+          <td class="r" style="white-space:nowrap">${supCell}</td>
+          <td class="r" style="white-space:nowrap">${priceCell}</td>
+          <td class="r"><div class="mc-cell"><b>${fT(r.imp)}</b><span class="mc-mini"><i style="width:${(r.imp / maxImp * 100).toFixed(1)}%"></i></span></div></td>
+          <td class="r" style="white-space:nowrap">${trendCell}</td>
+          <td><span class="bdg-pill ${r.bal.includes("Deficit") || r.bal === "Tight Supply" ? "dn" : r.bal === "Ample Supply" ? "ok" : "neu"}">${esc(r.bal)}</span></td>
+          <td style="white-space:nowrap">${natFlags(r.topExps)}</td>
+          <td class="r">${GM ? `<button type="button" class="btn sm" data-dem-ed="${esc(r.key)}">Edit</button>` : ""}</td>
+        </tr>`;
+      }).join("") + `</tbody>`;
   }
   $("s-n").textContent = (oecSelected ? "Filtered tile · " : "") + rows.length + " of " + all.length + " goods & services";
   $("s-w").textContent = "Crude: " + (oil ? fmtUnitPrice(oil.priceNow, oil.pUnit) : "$31.50/bbl") + " · Total Volume: " + fT(totImp);
 };
 
-/* Upgrade GM Tune dialog to control BOTH Demand Trend AND Physical Supply Growth (immediately shifting dynamic Unit Prices!) */
+/* Inline GM input editing directly inside the Goods & Services table! */
+document.addEventListener("change", e => {
+  const inp = e.target.closest("[data-dem-in][data-dem-k]");
+  if (!inp || !GM) return;
+  const k = inp.dataset.demK, fld = inp.dataset.demIn;
+  const v = parseFloat(String(inp.value).replace(/,/g, ""));
+  if (!isFinite(v)) { renderDemand(); return; }
+  S.demov ||= {};
+  const cur = (typeof S.demov[k] === "object" && S.demov[k]) ? { ...S.demov[k] } : (typeof S.demov[k] === "number" ? { d: S.demov[k] } : {});
+  if (fld === "price" && v > 0) cur.price = +v;
+  else if (fld === "sup" && v > 0) cur.sup = +v;
+  else if (fld === "d") cur.d = Math.max(-15, Math.min(25, +v));
+  else { renderDemand(); return; }
+  S.demov[k] = cur;
+  clearDemCache();
+  if (typeof clearDynGrowthMemo === "function") clearDynGrowthMemo();
+  logActivity("GM updated " + k + " (" + fld + " = " + v + ")", "edit");
+  save(); render();
+});
+
+const DEM_FAMS = [
+  ["energy", "Energy & Fuels"], ["metals", "Metals & Minerals"], ["elec", "Electronics & Optics"],
+  ["machinery", "Machinery & Aerospace"], ["transport", "Vehicles & Ships"], ["chem", "Chemicals & Pharma"],
+  ["agri", "Agriculture & Food"], ["textiles", "Textiles & Timber"], ["services", "Services"]
+];
+
+/* Full GM Edit Modal for ANY Good, Resource, or Service! */
 openDemandTune = function (key) {
   if (!GM) return;
   const dem = computeGlobalDemand(S.year);
   const it = dem.byKey[key];
   if (!it) return;
   const isSvc = it.kind === "Service";
-  dialog("GM Tune Supply & Demand — " + it.name,
-    `<div style="display:grid;grid-template-columns:175px 1fr;gap:8px;align-items:center;min-width:370px">
-      <label>Category:</label><b>${esc(it.name)} (${esc(it.key)})</b>
-      <label>Current Live Unit Price:</label><b>${esc(fmtUnitPrice(it.priceNow, it.pUnit))}</b>
-      <label>Demand Trend (% YoY):</label><input id="demt-d" class="field" type="number" step="0.2" min="-9.5" max="13.5" value="${it.trend}">
-      ${isSvc ? "" : `<label>Supply / Output Trend (% YoY):</label><input id="demt-s" class="field" type="number" step="0.2" min="-12" max="12" value="${it.supTrend}">`}
-      <label>Reset to Auto:</label><label><input id="demt-rst" type="checkbox"> Clear manual override</label>
-    </div>`,
-    [["Save & Recalculate", () => {
-      S.demov ||= {};
-      if ($("demt-rst").checked) delete S.demov[key];
-      else S.demov[key] = { d: +$("demt-d").value || 0, s: isSvc ? null : (+$("demt-s").value || 0) };
+  const oilHint = key === "OIL"
+    ? (() => {
+        const sE = oilPriceGrowthEffect("SAU", S.year), uE = oilPriceGrowthEffect("SU", S.year), jE = oilPriceGrowthEffect("JPN", S.year);
+        return `<div class="tip" style="grid-column:1/-1;margin:2px 0"><b>Live Oil-GDP Feedback:</b> Changing Crude Oil price or global output directly shifts GDP growth of major oil producers (e.g., Saudi Arabia <b>${sE >= 0 ? "+" : ""}${f2.format(sE)}%</b>, USSR <b>${uE >= 0 ? "+" : ""}${f2.format(uE)}%</b>) and net importers (Japan <b>${jE >= 0 ? "+" : ""}${f2.format(jE)}%</b>) in 2009+.</div>`;
+      })()
+    : "";
+  const btns = [["Save Changes", () => {
+    S.demov ||= {};
+    if ($("demt-rst") && $("demt-rst").checked) {
+      delete S.demov[key];
+    } else {
+      const ov = {
+        name: ($("demt-nm").value || it.name).trim(),
+        kind: $("demt-kind").value || it.kind,
+        fam: $("demt-fam").value || it.fam,
+        price: Math.max(0.001, +$("demt-p").value || it.priceNow),
+        pUnit: ($("demt-pu").value || it.pUnit).trim(),
+        d: Math.max(-15, Math.min(25, +$("demt-d").value || 0)),
+        s: $("demt-kind").value === "Service" ? null : Math.max(-20, Math.min(25, +($("demt-s") ? $("demt-s").value : it.supTrend) || 0)),
+        sup: $("demt-kind").value === "Service" ? null : (+($("demt-sup") ? $("demt-sup").value : it.supNow) || null),
+        supUnit: $("demt-kind").value === "Service" ? "Elastic" : (($("demt-su") ? $("demt-su").value : it.supUnit) || "Mt/yr").trim(),
+        vol: (+$("demt-vol").value > 0 ? +$("demt-vol").value : null),
+        topExps: String($("demt-exp").value || "").toUpperCase().split(/[\s,]+/).filter(Boolean).slice(0, 5),
+        topImps: String($("demt-imp").value || "").toUpperCase().split(/[\s,]+/).filter(Boolean).slice(0, 5),
+        note: String($("demt-note").value || "").trim()
+      };
+      S.demov[key] = ov;
+    }
+    clearDemCache();
+    if (typeof clearDynGrowthMemo === "function") clearDynGrowthMemo();
+    logActivity("GM edited Good/Service: " + (($("demt-nm") && $("demt-nm").value) || it.name), "edit");
+    save(); render();
+  }, true]];
+  if (it.custom) {
+    btns.push(["Delete Item", () => {
+      S.demcustom = (S.demcustom || []).filter(x => x.key !== key);
+      if (S.demov) delete S.demov[key];
+      if (oecSelected === key) oecSelected = "";
       clearDemCache();
       if (typeof clearDynGrowthMemo === "function") clearDynGrowthMemo();
-      logActivity("GM tuned " + it.name + " (Demand/Supply)", "edit");
+      logActivity("GM deleted custom Good/Service: " + it.name, "edit");
       save(); render();
-    }, true], ["Cancel", () => {}]]);
+    }]);
+  }
+  btns.push(["Cancel", () => {}]);
+
+  dialog("GM Edit Good / Service — " + it.name,
+    `<div style="display:grid;grid-template-columns:160px 1fr;gap:7px 10px;align-items:center;min-width:440px">
+      ${oilHint}
+      <label>Name:</label><input id="demt-nm" class="field" value="${esc(it.name)}">
+      <label>Type &amp; Tile Group:</label><div style="display:flex;gap:6px">
+        <select id="demt-kind" class="field" style="flex:1">${["Resource","Goods","Service"].map(k => `<option value="${k}"${it.kind===k?" selected":""}>${k}</option>`).join("")}</select>
+        <select id="demt-fam" class="field" style="flex:1.2">${DEM_FAMS.map(([fk,fl]) => `<option value="${fk}"${it.fam===fk?" selected":""}>${fl}</option>`).join("")}</select>
+      </div>
+      <label>Unit Price &amp; Metric:</label><div style="display:flex;gap:6px">
+        <input id="demt-p" class="field" type="number" step="0.1" value="${+it.priceNow.toFixed(2)}" style="flex:1">
+        <input id="demt-pu" class="field" value="${esc(it.pUnit)}" placeholder="$/bbl, $/kg, $/t" style="flex:1">
+      </div>
+      ${isSvc ? "" : `<label>Physical Supply &amp; Unit:</label><div style="display:flex;gap:6px">
+        <input id="demt-sup" class="field" type="number" step="0.1" value="${it.supNow ? +it.supNow.toFixed(2) : ""}" style="flex:1">
+        <input id="demt-su" class="field" value="${esc(it.supUnit)}" placeholder="M bbl/d, Mt/yr" style="flex:1">
+      </div>`}
+      <label>Demand &amp; Supply YoY (%):</label><div style="display:flex;gap:6px">
+        <input id="demt-d" class="field" type="number" step="0.1" min="-15" max="25" value="${it.trend}" title="Demand YoY %" style="flex:1">
+        ${isSvc ? '<span class="muted" style="flex:1;align-self:center;font-size:11px">Service supply is elastic</span>' : `<input id="demt-s" class="field" type="number" step="0.1" min="-20" max="25" value="${it.supTrend}" title="Supply Output YoY %" style="flex:1">`}
+      </div>
+      <label>Global Volume ($B):</label><input id="demt-vol" class="field" type="number" step="1" value="${+(it.imp / 1e9).toFixed(1)}">
+      <label>Top Producers (ISOs):</label><input id="demt-exp" class="field" value="${esc((it.topExps || []).join(", "))}" placeholder="e.g. SAU, SU, IRN, VEN, IRQ">
+      <label>Top Importers (ISOs):</label><input id="demt-imp" class="field" value="${esc((it.topImps || []).join(", "))}" placeholder="e.g. USA, CHN, JPN, IND">
+      <label>Note / Description:</label><input id="demt-note" class="field" value="${esc(it.note || "")}">
+      ${it.custom ? "" : '<label>Reset to Auto:</label><label style="display:flex;align-items:center;gap:6px"><input id="demt-rst" type="checkbox"> Clear GM edits &amp; restore dynamic defaults</label>'}
+    </div>`,
+    btns, true);
 };
+
+/* GM Add Brand-New Custom Good, Resource, or Service! */
+function openAddGoodModal() {
+  if (!GM) return;
+  dialog("GM Add Custom Good, Resource or Service",
+    `<div style="display:grid;grid-template-columns:160px 1fr;gap:7px 10px;align-items:center;min-width:440px">
+      <label>Code / Ticker:</label><input id="dema-k" class="field" placeholder="e.g. HE3, SEMI, TOUR" maxlength="14">
+      <label>Name:</label><input id="dema-nm" class="field" placeholder="e.g. Titanium Sponge or Defense Services">
+      <label>Type &amp; Tile Group:</label><div style="display:flex;gap:6px">
+        <select id="dema-kind" class="field" style="flex:1"><option value="Resource">Resource</option><option value="Goods">Goods</option><option value="Service">Service</option></select>
+        <select id="dema-fam" class="field" style="flex:1.2">${DEM_FAMS.map(([fk,fl]) => `<option value="${fk}">${fl}</option>`).join("")}</select>
+      </div>
+      <label>Unit Price &amp; Metric:</label><div style="display:flex;gap:6px">
+        <input id="dema-p" class="field" type="number" step="0.1" value="100" style="flex:1">
+        <input id="dema-pu" class="field" value="$/kg" placeholder="$/bbl, $/kg, $/t" style="flex:1">
+      </div>
+      <label>Physical Supply &amp; Unit:</label><div style="display:flex;gap:6px">
+        <input id="dema-sup" class="field" type="number" step="0.1" value="50" style="flex:1">
+        <input id="dema-su" class="field" value="Mt/yr" placeholder="Mt/yr, k t/yr" style="flex:1">
+      </div>
+      <label>Demand &amp; Supply YoY (%):</label><div style="display:flex;gap:6px">
+        <input id="dema-d" class="field" type="number" step="0.1" value="3.5" style="flex:1">
+        <input id="dema-s" class="field" type="number" step="0.1" value="2.0" style="flex:1">
+      </div>
+      <label>Global Volume ($B):</label><input id="dema-vol" class="field" type="number" step="1" value="85">
+      <label>Top Producers (ISOs):</label><input id="dema-exp" class="field" value="USA, DEU, JPN" placeholder="comma-separated ISO codes">
+      <label>Top Importers (ISOs):</label><input id="dema-imp" class="field" value="CHN, GBR, FRA" placeholder="comma-separated ISO codes">
+      <label>Note / Description:</label><input id="dema-note" class="field" placeholder="Optional market summary">
+    </div>`,
+    [["Add Item", () => {
+      const nm = ($("dema-nm").value || "").trim();
+      if (!nm) return;
+      const rawK = ($("dema-k").value || nm.slice(0, 4)).trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+      const key = rawK || ("CST" + Date.now().toString(36).slice(-3).toUpperCase());
+      const kind = $("dema-kind").value || "Resource";
+      S.demcustom ||= [];
+      S.demcustom = S.demcustom.filter(x => x.key !== key);
+      S.demcustom.push({
+        key, name: nm, kind, fam: $("dema-fam").value || (kind === "Service" ? "services" : "energy"),
+        price08: Math.max(0.01, +$("dema-p").value || 100), pUnit: ($("dema-pu").value || "$/unit").trim(),
+        sup08: kind === "Service" ? null : Math.max(0.01, +$("dema-sup").value || 10),
+        supUnit: kind === "Service" ? "Elastic" : ($("dema-su").value || "Mt/yr").trim(),
+        trend: +$("dema-d").value || 0, supTrend: +$("dema-s").value || 0,
+        volB: Math.max(0.1, +$("dema-vol").value || 50),
+        topExps: String($("dema-exp").value || "").toUpperCase().split(/[\s,]+/).filter(Boolean).slice(0, 5),
+        topImps: String($("dema-imp").value || "").toUpperCase().split(/[\s,]+/).filter(Boolean).slice(0, 5),
+        note: String($("dema-note").value || "").trim()
+      });
+      clearDemCache();
+      if (typeof clearDynGrowthMemo === "function") clearDynGrowthMemo();
+      logActivity("GM added Good/Service: " + nm + " (" + key + ")", "edit");
+      save(); render();
+    }, true], ["Cancel", () => {}]], true);
+}
+
+if ($("dem-add")) $("dem-add").onclick = () => openAddGoodModal();
+if ($("dem-ed-oil")) $("dem-ed-oil").onclick = () => openDemandTune("OIL");
 
 document.addEventListener("click", e => {
   const m = e.target.closest("[data-oecm]");
   if (m) { oecMode = m.dataset.oecm; renderDemand(); }
 });
-
-
 
 /* ---------- ECODOC v12: CONTROLLED HYPOTHETICAL NATION SIMULATOR (1-30 YEARS, 100% SANDBOXED) ---------- */
 (function () {
