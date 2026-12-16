@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta id="vp-meta" name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, user-scalable=yes">
 <title>ECODOC</title>
-<!-- ECODOC v21 · Real GDP Fix + Universal GM Goods Editor -->
+<!-- ECODOC v22 · Zero-Overflow Modals + Goods Dropdowns + 2008 Deflator = 100 -->
 <meta name="description" content="ECODOC 2008 Global Economic Register — Vista Aero Glass, HD World Map, Pop-Out Leaderboards & GM Suite">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -2736,6 +2736,25 @@ body.dark .sim-yk b{color:#e6f2ff}
 #sim-tbl tbody tr.sim-selrow{background:rgba(38,132,232,.18) !important;outline:1px solid rgba(38,132,232,.55)}
 body.dark #sim-tbl tbody tr.sim-selrow{background:rgba(56,148,248,.24) !important}
 
+
+#scrim .dlg { width: min(500px, 94vw); max-width: 94vw; box-sizing: border-box; overflow: hidden; }
+#scrim .dlg.wide { width: min(680px, 94vw); max-width: 94vw; }
+#scrim .dlg .body { display: flex; gap: 12px; align-items: flex-start; overflow: hidden; }
+#scrim #d-text { flex: 1 1 auto; min-width: 0; max-width: 100%; max-height: min(68vh, 520px); overflow-x: hidden; overflow-y: auto; padding-right: 4px; box-sizing: border-box; }
+#scrim #d-text > div { min-width: 0 !important; width: 100%; max-width: 100%; box-sizing: border-box; }
+#scrim #d-text input:not([type="checkbox"]):not([type="radio"]),
+#scrim #d-text select,
+#scrim #d-text textarea { min-width: 0; width: 100%; max-width: 100%; box-sizing: border-box; }
+#scrim #d-text label { min-width: 0; overflow-wrap: anywhere; }
+.dem-fgrid { display: grid; grid-template-columns: 152px minmax(0, 1fr); gap: 8px 10px; align-items: center; width: 100%; box-sizing: border-box; }
+.dem-fgrid .dem-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; min-width: 0; }
+.dem-fgrid .dem-full { grid-column: 1 / -1; min-width: 0; }
+table input.rate, table select.rate { max-width: 100%; box-sizing: border-box; }
+#tbl-dem input.rate { max-width: 78px; box-sizing: border-box; }
+@media (max-width: 600px) {
+  .dem-fgrid { grid-template-columns: 1fr; gap: 5px; }
+}
+
 </style>
 </head>
 <body>
@@ -3814,13 +3833,13 @@ function levelOf(key, id, base, y, rate) {
 const usdInflRate = t => Math.max(-2, Math.min(8, rateOf("USA", t)));
 const nomLevel = (iso, y) => levelOf("gdp", iso, NBY[iso].gdp, y, t => ((1 + growthOf(iso, t) / 100) * (1 + usdInflRate(t) / 100) - 1) * 100);
 const popLevel = (iso, y) => levelOf("pop", iso, NBY[iso].pop, y, t => popgOf(iso, t));
-const deflBaseOf = n => Math.max(20, 100 + rateOf(n.iso, BASE));
+const deflBaseOf = () => 100;
 const deflOf = (n, y) => {
   if (y < BASE) {
     const r0 = Math.max(-5, Math.min(40, rateOf(n.iso, BASE)));
-    return Math.max(20, 100 / Math.pow(1 + r0 / 100, BASE - 1 - y));
+    return Math.max(20, 100 / Math.pow(1 + r0 / 100, BASE - y));
   }
-  return levelOf("defl", n.iso, deflBaseOf(n), y, t => rateOf(n.iso, t));
+  return levelOf("defl", n.iso, 100, y, t => rateOf(n.iso, t));
 };
 const realLevel = (iso, y) => {
   const n = NBY[iso];
@@ -3938,7 +3957,7 @@ const NCOLS = [
   { k: "gdp", l: "Nominal GDP (US$ bn)", lf: "Nominal GDP (US$)", r: 1, tip: "Measured in current base US dollars (2008), moving with economic growth." },
   { k: "gdpcap", l: "GDP per Capita (US$)", r: 1, tip: "Nominal GDP divided by population." },
   { k: "gdpl", l: "Nominal GDP (local currency, bn)", lf: "Nominal GDP (local currency)", r: 1 },
-  { k: "real", l: "Real GDP (US$ bn)", lf: "Real GDP (US$)", r: 1, tip: "Inflation-adjusted GDP in constant 2007 US$ bn (2008 Nominal GDP divided by the 2008 GDP deflator, then compounding strictly by real GDP growth each year)." },
+  { k: "real", l: "Real GDP (US$ bn)", lf: "Real GDP (US$)", r: 1, tip: "Inflation-adjusted GDP in constant 2008 US$ bn (matches Nominal GDP in 2008 where Deflator = 100, then compounds strictly by real GDP growth each year while Nominal GDP also reflects price inflation)." },
   { k: "gdpg", l: "GDP Growth Rate", r: 1, tip: "Real economic growth for the year. Nominal GDP in US dollars changes only through this rate. You can edit it for years after 2008." },
   { k: "ppp", l: "GDP (PPP, int'l US$ bn)", lf: "GDP (PPP, int'l US$)", r: 1, tip: "Nominal GDP in local currency divided by the PPP deflator." },
   { k: "pppd", l: "PPP Deflator", r: 1, tip: "Local currency needed to buy what 1 US dollar buys in the US. It starts from the 2008 exchange rate adjusted for the nation's price level (IMF and World Bank figures). Inflation raises it each year, it drives exchange rates, and it creates GDP (PPP)." },
@@ -3949,7 +3968,7 @@ const NCOLS = [
   { k: "unemp", l: "Unemployment", r: 1, tip: "Unemployment rate (% of labor force)." },
   { k: "budg", l: "Budget Balance", r: 1, tip: "Government fiscal balance as % of nominal GDP (surplus / deficit)." },
   { k: "rate", l: "Inflation Rate", r: 1 },
-  { k: "defl", l: "GDP Deflator (2007 = 100)", r: 1, tip: "Equals 100 + 2008 inflation in 2008 and compounds each year with the nation's inflation rate." },
+  { k: "defl", l: "GDP Deflator (2008 = 100)", r: 1, tip: "Starts at 100 for every nation in 2008 and compounds each year with the nation's inflation rate." },
   { k: "exp", l: "Expenditure", r: 1 },
   { k: "rev", l: "Revenue", r: 1 },
   { k: "net", l: "Net Income", r: 1 },
@@ -4337,7 +4356,7 @@ function act(a) {
 let lastFocus = null;
 function dialog(title, html, btns, wide) {
   lastFocus = document.activeElement;
-  document.querySelector(".dlg").classList.toggle("wide", !!wide);
+  const _sd = $("scrim") ? $("scrim").querySelector(".dlg") : document.querySelector(".dlg"); if (_sd) _sd.classList.toggle("wide", !!wide);
   $("d-title").textContent = title; $("d-text").innerHTML = html;
   const box = $("d-btns"); box.innerHTML = "";
   let def;
@@ -6609,7 +6628,7 @@ function nwEco(iso, n, x) {
   const R = (label, o, val, can, suf = "") => `<tr><th>${label}</th><td class="r${suf ? " sf" : ""}">${o.op ? fIn(o, val, can, "fg" + bigc()) + suf : val + suf}</td></tr>`;
   const fx = fxT(iso), eco = [
     R("Inflation (yearly rate)", { op: "nat", k: "r" }, +n.rate.toFixed(3), GM, "%"),
-    R("GDP deflator (2007 = 100)", { op: "nat", k: "defl" }, +n.defl.toFixed(3), GM),
+    R("GDP deflator (2008 = 100)", { op: "nat", k: "defl" }, +n.defl.toFixed(3), GM),
     R("PPP deflator", { op: "nat", k: "pppd" }, +n.pppd.toPrecision(6), GM),
     R(fullNums ? "GDP, nominal (US$)" : "GDP, nominal (US$ bn)", { op: "nat", k: "gdp" }, fv("gdp", n.nom, 3), GM),
     R("GDP, real (US$ bn)", {}, f1.format(n.real), false), R("GDP, PPP (int'l US$ bn)", {}, f1.format(n.ppp), false),
@@ -8958,7 +8977,7 @@ function openCompanyAssetsEditor(iso) {
   const curTre = (typeof treasuryOf === "function" ? treasuryOf(pickIso) : (nxr(pickIso).treasury || 0)) / 1e9;
   const curDebt = (typeof debtOf === "function" ? debtOf(pickIso) : (S.debt[pickIso] || 0)) / 1e9;
   dialog("GM Edit — Companies & Sovereign Assets",
-    `<div style="display:grid;grid-template-columns:170px 1fr;gap:8px;align-items:center;min-width:380px">
+    `<div style="display:grid;grid-template-columns:170px 1fr;gap:8px;align-items:center;min-width:0;width:100%">
       <label>Nation:</label><select id="mce-iso" class="field">${natOpts}</select>
       <label>Equity Market Cap ($B):</label><input id="mce-mc" class="field" type="number" step="0.1" value="${curMcov}" placeholder="Blank = auto from Stock Market">
       <label>SWF Liquid Cash ($B):</label><input id="mce-swf" class="field" type="number" step="0.1" value="${+curSwf.toFixed(2)}">
@@ -9141,7 +9160,7 @@ function openWealthEditor(id) {
   if (!item) return;
   const opts = NAT.slice().sort((a, b) => a.name.localeCompare(b.name)).map(n => `<option value="${n.iso}" ${n.iso === item.iso ? "selected" : ""}>${esc(n.name)} (${n.iso})</option>`).join("");
   dialog(id ? "Edit Individual — Global Wealth" : "Add Individual — Global Wealth",
-    `<div style="display:grid;grid-template-columns:120px 1fr;gap:8px;align-items:center;min-width:360px">
+    `<div style="display:grid;grid-template-columns:120px 1fr;gap:8px;align-items:center;min-width:0;width:100%">
       <label>Full Name:</label><input id="we-nm" class="field" value="${esc(item.name)}" placeholder="e.g. John Doe">
       <label>Nation:</label><select id="we-iso" class="field">${opts}</select>
       <label>2008 Base ($B):</label><input id="we-nw" class="field" type="number" step="0.1" value="${item.nw}">
@@ -10938,7 +10957,7 @@ function openFdiEditor(iso) {
   const opts = NAT.slice().sort((a, b) => a.name.localeCompare(b.name)).map(n => `<option value="${n.iso}" ${n.iso === pick ? "selected" : ""}>${esc(n.name)} (${n.iso})</option>`).join("");
   const cur = (S.fdiov && S.fdiov[pick]) || (FDI08[pick] ? { inFlow: FDI08[pick][0], outFlow: FDI08[pick][1], stock: FDI08[pick][2], gr: "" } : { inFlow: 0, outFlow: 0, stock: 0, gr: "" });
   dialog("GM Edit — Foreign Direct Investment",
-    `<div style="display:grid;grid-template-columns:180px 1fr;gap:8px;align-items:center;min-width:380px">
+    `<div style="display:grid;grid-template-columns:180px 1fr;gap:8px;align-items:center;min-width:0;width:100%">
       <label>Nation:</label><select id="fdie-iso" class="field">${opts}</select>
       <label>Inward FDI Flow ($B):</label><input id="fdie-in" class="field" type="number" step="0.1" value="${cur.inFlow}">
       <label>Outward FDI Flow ($B):</label><input id="fdie-out" class="field" type="number" step="0.1" value="${cur.outFlow}">
@@ -11015,7 +11034,7 @@ function openShocksModal() {
     : [["Close", () => {}, true]];
 
   dialog("Global Economic Shocks & Crises — FY " + S.year,
-    `<div style="min-width:440px"><div style="font-weight:700;margin-bottom:4px">Active Shocks in FY ${S.year}</div><div id="shk-list">${actHtml}</div>${gmForm}</div>`,
+    `<div style="min-width:0;width:100%"><div style="font-weight:700;margin-bottom:4px">Active Shocks in FY ${S.year}</div><div id="shk-list">${actHtml}</div>${gmForm}</div>`,
     btns, true);
 
   const updPrev = () => {
@@ -11314,7 +11333,7 @@ function updateShockBadge() { const b = $("b-shocks"); if (!b) return; const n =
     if (GM) { openShocksModal(); return; }
     const act = activeShocksFor(S.year);
     const list = act.map(sh => `<div class="shk-act"><span><b>${esc(sh.label || (SHOCK_CATALOG[sh.kind] && SHOCK_CATALOG[sh.kind].name) || sh.kind)}</b> (FY ${sh.y0}–${sh.y0 + (sh.dur || 2) - 1} &middot; Severity ${sh.sev}x)</span></div>`).join("") || "<p class=muted>No active global shocks.</p>";
-    dialog("Active Global Shocks — FY " + S.year, `<div style="min-width:340px">${list}<p class="muted" style="margin-top:8px">Read-only view. Only the Game Master can trigger or clear shocks.</p></div>`, [["Close", null, 1]]);
+    dialog("Active Global Shocks — FY " + S.year, `<div style="min-width:0;width:100%">${list}<p class="muted" style="margin-top:8px">Read-only view. Only the Game Master can trigger or clear shocks.</p></div>`, [["Close", null, 1]]);
   };
   if ($("wc-shk")) $("wc-shk").onclick = () => openShocksModal();
   if ($("b-log")) $("b-log").onclick = () => window.openActivityLog();
@@ -11705,7 +11724,7 @@ function openDemandTune(key) {
   const it = dem.byKey[key];
   if (!it) return;
   dialog("GM Tune Global Demand — " + it.name,
-    `<div style="display:grid;grid-template-columns:165px 1fr;gap:8px;align-items:center;min-width:340px">
+    `<div style="display:grid;grid-template-columns:165px 1fr;gap:8px;align-items:center;min-width:0;width:100%">
       <label>Category:</label><b>${esc(it.name)} (${esc(it.key)})</b>
       <label>Demand Trend (% YoY):</label><input id="demt-v" class="field" type="number" step="0.1" min="-9.5" max="12.5" value="${it.trend}">
       <label>Reset to Auto:</label><label><input id="demt-rst" type="checkbox"> Clear manual override</label>
@@ -12938,17 +12957,48 @@ const DEM_FAMS = [
   ["agri", "Agriculture & Food"], ["textiles", "Textiles & Timber"], ["services", "Services"]
 ];
 
-/* Full GM Edit Modal for ANY Good, Resource, or Service! */
+/* Built-in preset library for one-click Goods, Resources & Services dropdowns! */
+const DEM_PRESETS = [
+  { key: "TITN", name: "Titanium Sponge & Alloys", kind: "Resource", fam: "metals", price: 18.5, pUnit: "$/kg", sup: 165, supUnit: "k t/yr", d: 4.5, s: 2.2, vol: 12, exp: "SU, JPN, CHN, USA", imp: "USA, DEU, FRA, GBR", note: "Aerospace airframes, jet engines, and naval hull alloys." },
+  { key: "TUNG", name: "Tungsten & Molybdenum", kind: "Resource", fam: "metals", price: 38.0, pUnit: "$/kg", sup: 268, supUnit: "k t/yr", d: 5.1, s: 1.9, vol: 14, exp: "CHN, SU, TUR, CAN, PER", imp: "DEU, USA, JPN, KOR", note: "Hardened industrial tooling, armor alloys, and heavy steel." },
+  { key: "GRAP", name: "Natural Graphite & Carbon Fiber", kind: "Resource", fam: "metals", price: 1450, pUnit: "$/t", sup: 1.15, supUnit: "Mt/yr", d: 5.8, s: 2.4, vol: 18, exp: "CHN, IND, BRA, CAN", imp: "JPN, DEU, USA, KOR", note: "Battery anodes, crucibles, and lightweight aerospace composites." },
+  { key: "JETF", name: "Refined Jet Fuel & Diesel", kind: "Resource", fam: "energy", price: 46.0, pUnit: "$/bbl", sup: 26.5, supUnit: "M bbl/d", d: 2.4, s: 2.1, vol: 445, exp: "USA, SU, SAU, NLD, IND", imp: "FRA, GBR, JPN, AUS", note: "Middle-distillate aviation and commercial freight fuels." },
+  { key: "RUBB", name: "Natural Rubber & Latex", kind: "Resource", fam: "agri", price: 2.65, pUnit: "$/kg", sup: 9.8, supUnit: "Mt/yr", d: 1.9, s: 1.7, vol: 26, exp: "THA, MYS, VNM, IND", imp: "CHN, USA, JPN, DEU", note: "Industrial tyres, seals, and medical latex." },
+  { key: "PALM", name: "Palm Oil & Vegetable Oils", kind: "Resource", fam: "agri", price: 940, pUnit: "$/t", sup: 43.2, supUnit: "Mt/yr", d: 3.4, s: 2.8, vol: 41, exp: "MYS, THA, COL, NGA", imp: "IND, CHN, DEU, EGY", note: "Global cooking oil, food processing, and oleochemicals." },
+  { key: "COCO", name: "Cocoa & Coffee Beans", kind: "Resource", fam: "agri", price: 2580, pUnit: "$/t", sup: 11.4, supUnit: "Mt/yr", d: 2.3, s: 1.5, vol: 30, exp: "CIV, GHA, BRA, COL, VNM", imp: "USA, DEU, FRA, NLD", note: "High-value tropical beverage and confectionery exports." },
+  { key: "RICE", name: "Rice & Coarse Grains", kind: "Resource", fam: "agri", price: 520, pUnit: "$/t", sup: 448, supUnit: "Mt/yr", d: 2.2, s: 1.8, vol: 115, exp: "THA, VNM, IND, USA", imp: "PHL, NGA, IRN, IRQ, SAU", note: "Core Asian and African staple food security grain." },
+  { key: "SEMI", name: "Semiconductors & Microchips", kind: "Goods", fam: "elec", price: 4.85, pUnit: "$/unit", sup: 620, supUnit: "B units/yr", d: 7.2, s: 4.8, vol: 295, exp: "JPN, KOR, USA, DEU, CHN", imp: "CHN, USA, DEU, GBR", note: "CPUs, memory modules, and power-control silicon." },
+  { key: "DEFN", name: "Defense & Military Hardware", kind: "Goods", fam: "machinery", price: 18.5, pUnit: "$M/unit", sup: 4200, supUnit: "systems/yr", d: 4.2, s: 2.8, vol: 145, exp: "USA, SU, DEU, FRA, GBR", imp: "IND, SAU, TUR, IRQ, EGY", note: "Combat aircraft, armored vehicles, radar, and naval ordnance." },
+  { key: "ROBO", name: "Industrial Robotics & CNC Tools", kind: "Goods", fam: "machinery", price: 68500, pUnit: "$/unit", sup: 148, supUnit: "k units/yr", d: 5.9, s: 3.9, vol: 42, exp: "JPN, DEU, USA, KOR, CHE", imp: "CHN, USA, DEU, FRA", note: "Factory automation arms and precision CNC machine centers." },
+  { key: "SOLR", name: "Solar PV & Wind Turbines", kind: "Goods", fam: "energy", price: 1420, pUnit: "$/kW", sup: 44.0, supUnit: "GW/yr", d: 8.4, s: 5.5, vol: 64, exp: "DEU, DNK, CHN, JPN, ESP", imp: "USA, DEU, ESP, GBR, IND", note: "Utility-scale wind nacelles and photovoltaic power arrays." },
+  { key: "CMNT", name: "Cement & Construction Materials", kind: "Goods", fam: "metals", price: 98, pUnit: "$/t", sup: 2850, supUnit: "Mt/yr", d: 3.1, s: 2.9, vol: 280, exp: "CHN, IND, TUR, DEU, JPN", imp: "USA, SAU, ARE, IRQ, NGA", note: "Bulk urban infrastructure and highway construction inputs." },
+  { key: "PULP", name: "Paper, Pulp & Packaging", kind: "Goods", fam: "textiles", price: 760, pUnit: "$/t", sup: 390, supUnit: "Mt/yr", d: 0.9, s: 1.2, vol: 165, exp: "CAN, FIN, SWE, USA, BRA", imp: "CHN, DEU, GBR, FRA", note: "Corrugated packaging, newsprint, and specialty cellulose." },
+  { key: "TOUR", name: "Tourism & Hospitality Services", kind: "Service", fam: "services", price: 145, pUnit: "$/room-nt", sup: null, supUnit: "Elastic", d: 3.6, s: 3.6, vol: 910, exp: "FRA, ESP, USA, ITA, TUR", imp: "DEU, USA, GBR, JPN, SU", note: "International travel, resorts, and leisure hospitality." },
+  { key: "CONS", name: "Consulting, Legal & Accounting", kind: "Service", fam: "services", price: 215, pUnit: "$/hr", sup: null, supUnit: "Elastic", d: 3.4, s: 3.4, vol: 520, exp: "USA, GBR, DEU, FRA, CHE", imp: "USA, GBR, DEU, JPN, CHN", note: "Cross-border corporate advisory, audit, and commercial law." },
+  { key: "HLTH", name: "Healthcare & Clinical Biotech", kind: "Service", fam: "services", price: 100, pUnit: "idx (08=100)", sup: null, supUnit: "Elastic", d: 4.1, s: 4.1, vol: 640, exp: "USA, CHE, DEU, GBR, JPN", imp: "USA, DEU, JPN, GBR, FRA", note: "Medical research, diagnostics, and hospital network services." },
+  { key: "SPAC", name: "Space & Satellite Launch Services", kind: "Service", fam: "services", price: 62.0, pUnit: "$M/launch", sup: null, supUnit: "Elastic", d: 5.5, s: 5.5, vol: 28, exp: "USA, SU, FRA, JPN, CHN", imp: "USA, GBR, DEU, JPN, ARE", note: "Orbital telecommunications, navigation, and launch payloads." },
+  { key: "RAIL", name: "Transcontinental Rail & Logistics", kind: "Service", fam: "services", price: 0.045, pUnit: "$/t-km", sup: null, supUnit: "Elastic", d: 2.9, s: 2.9, vol: 340, exp: "DEU, SU, USA, TUR, CHN", imp: "DEU, CHN, USA, POL, FRA", note: "Intermodal freight rail corridors and overland container transit." }
+];
+const DEM_PUNIT_OPTS = ["$/bbl","$/kg","$/t","$/troy oz","$/MWh","$/MMBtu","$/unit","$/vehicle","$/L","$/m3","$/piece","$/TEU","$/dev-hr","$/hr","$/room-nt","$M/unit","% NIM","idx (08=100)"];
+const DEM_SUNIT_OPTS = ["M bbl/d","Bcm/yr","Mt/yr","k t/yr","t/yr","TWh/yr","M units/yr","B units/yr","M vehicles/yr","M m3/yr","B L/yr","B pcs/yr","GW/yr","systems/yr","Elastic"];
+
+/* Full GM Edit Modal for ANY Good, Resource, or Service (with built-in Switch Item dropdown!) */
 openDemandTune = function (key) {
   if (!GM) return;
   const dem = computeGlobalDemand(S.year);
-  const it = dem.byKey[key];
+  const it = dem.byKey[key] || dem.items[0];
   if (!it) return;
+  key = it.key;
   const isSvc = it.kind === "Service";
+  const allSorted = dem.items.slice().sort((a, b) => a.name.localeCompare(b.name));
+  const switchOpts = allSorted.map(x => {
+    const tag = x.kind === "Service" ? "SRV" : (x.kind === "Resource" ? x.key : "HS " + x.key);
+    return `<option value="${esc(x.key)}"${x.key === key ? " selected" : ""}>${esc(x.name)} (${esc(tag)})</option>`;
+  }).join("");
   const oilHint = key === "OIL"
     ? (() => {
         const sE = oilPriceGrowthEffect("SAU", S.year), uE = oilPriceGrowthEffect("SU", S.year), jE = oilPriceGrowthEffect("JPN", S.year);
-        return `<div class="tip" style="grid-column:1/-1;margin:2px 0"><b>Live Oil-GDP Feedback:</b> Changing Crude Oil price or global output directly shifts GDP growth of major oil producers (e.g., Saudi Arabia <b>${sE >= 0 ? "+" : ""}${f2.format(sE)}%</b>, USSR <b>${uE >= 0 ? "+" : ""}${f2.format(uE)}%</b>) and net importers (Japan <b>${jE >= 0 ? "+" : ""}${f2.format(jE)}%</b>) in 2009+.</div>`;
+        return `<div class="tip dem-full" style="margin:2px 0"><b>Live Oil-GDP Feedback:</b> Changing Crude Oil price or global output directly shifts GDP growth of major oil producers (Saudi Arabia <b>${sE >= 0 ? "+" : ""}${f2.format(sE)}%</b>, USSR <b>${uE >= 0 ? "+" : ""}${f2.format(uE)}%</b>) and net importers (Japan <b>${jE >= 0 ? "+" : ""}${f2.format(jE)}%</b>) in 2009+.</div>`;
       })()
     : "";
   const btns = [["Save Changes", () => {
@@ -12956,16 +13006,17 @@ openDemandTune = function (key) {
     if ($("demt-rst") && $("demt-rst").checked) {
       delete S.demov[key];
     } else {
+      const kd = $("demt-kind").value || it.kind;
       const ov = {
         name: ($("demt-nm").value || it.name).trim(),
-        kind: $("demt-kind").value || it.kind,
+        kind: kd,
         fam: $("demt-fam").value || it.fam,
         price: Math.max(0.001, +$("demt-p").value || it.priceNow),
         pUnit: ($("demt-pu").value || it.pUnit).trim(),
         d: Math.max(-15, Math.min(25, +$("demt-d").value || 0)),
-        s: $("demt-kind").value === "Service" ? null : Math.max(-20, Math.min(25, +($("demt-s") ? $("demt-s").value : it.supTrend) || 0)),
-        sup: $("demt-kind").value === "Service" ? null : (+($("demt-sup") ? $("demt-sup").value : it.supNow) || null),
-        supUnit: $("demt-kind").value === "Service" ? "Elastic" : (($("demt-su") ? $("demt-su").value : it.supUnit) || "Mt/yr").trim(),
+        s: kd === "Service" ? null : Math.max(-20, Math.min(25, +($("demt-s") ? $("demt-s").value : it.supTrend) || 0)),
+        sup: kd === "Service" ? null : (+($("demt-sup") ? $("demt-sup").value : it.supNow) || null),
+        supUnit: kd === "Service" ? "Elastic" : (($("demt-su") ? $("demt-su").value : it.supUnit) || "Mt/yr").trim(),
         vol: (+$("demt-vol").value > 0 ? +$("demt-vol").value : null),
         topExps: String($("demt-exp").value || "").toUpperCase().split(/[\s,]+/).filter(Boolean).slice(0, 5),
         topImps: String($("demt-imp").value || "").toUpperCase().split(/[\s,]+/).filter(Boolean).slice(0, 5),
@@ -12992,61 +13043,76 @@ openDemandTune = function (key) {
   btns.push(["Cancel", () => {}]);
 
   dialog("GM Edit Good / Service — " + it.name,
-    `<div style="display:grid;grid-template-columns:160px 1fr;gap:7px 10px;align-items:center;min-width:440px">
+    `<div class="dem-fgrid">
+      <label><b>Switch Item:</b></label><select id="demt-sw" class="field">${switchOpts}</select>
       ${oilHint}
       <label>Name:</label><input id="demt-nm" class="field" value="${esc(it.name)}">
-      <label>Type &amp; Tile Group:</label><div style="display:flex;gap:6px">
-        <select id="demt-kind" class="field" style="flex:1">${["Resource","Goods","Service"].map(k => `<option value="${k}"${it.kind===k?" selected":""}>${k}</option>`).join("")}</select>
-        <select id="demt-fam" class="field" style="flex:1.2">${DEM_FAMS.map(([fk,fl]) => `<option value="${fk}"${it.fam===fk?" selected":""}>${fl}</option>`).join("")}</select>
+      <label>Type &amp; Category:</label><div class="dem-pair">
+        <select id="demt-kind" class="field">${["Resource","Goods","Service"].map(k => `<option value="${k}"${it.kind===k?" selected":""}>${k}</option>`).join("")}</select>
+        <select id="demt-fam" class="field">${DEM_FAMS.map(([fk,fl]) => `<option value="${fk}"${it.fam===fk?" selected":""}>${fl}</option>`).join("")}</select>
       </div>
-      <label>Unit Price &amp; Metric:</label><div style="display:flex;gap:6px">
-        <input id="demt-p" class="field" type="number" step="0.1" value="${+it.priceNow.toFixed(2)}" style="flex:1">
-        <input id="demt-pu" class="field" value="${esc(it.pUnit)}" placeholder="$/bbl, $/kg, $/t" style="flex:1">
+      <label>Unit Price &amp; Metric:</label><div class="dem-pair">
+        <input id="demt-p" class="field" type="number" step="any" value="${+it.priceNow.toFixed(3)}">
+        <input id="demt-pu" class="field" list="dem-pu-dl" value="${esc(it.pUnit)}" placeholder="$/bbl, $/kg">
       </div>
-      ${isSvc ? "" : `<label>Physical Supply &amp; Unit:</label><div style="display:flex;gap:6px">
-        <input id="demt-sup" class="field" type="number" step="0.1" value="${it.supNow ? +it.supNow.toFixed(2) : ""}" style="flex:1">
-        <input id="demt-su" class="field" value="${esc(it.supUnit)}" placeholder="M bbl/d, Mt/yr" style="flex:1">
+      ${isSvc ? "" : `<label>Physical Supply &amp; Unit:</label><div class="dem-pair">
+        <input id="demt-sup" class="field" type="number" step="any" value="${it.supNow ? +it.supNow.toFixed(2) : ""}">
+        <input id="demt-su" class="field" list="dem-su-dl" value="${esc(it.supUnit)}" placeholder="Mt/yr, M bbl/d">
       </div>`}
-      <label>Demand &amp; Supply YoY (%):</label><div style="display:flex;gap:6px">
-        <input id="demt-d" class="field" type="number" step="0.1" min="-15" max="25" value="${it.trend}" title="Demand YoY %" style="flex:1">
-        ${isSvc ? '<span class="muted" style="flex:1;align-self:center;font-size:11px">Service supply is elastic</span>' : `<input id="demt-s" class="field" type="number" step="0.1" min="-20" max="25" value="${it.supTrend}" title="Supply Output YoY %" style="flex:1">`}
+      <label>Demand &amp; Supply YoY (%):</label><div class="dem-pair">
+        <input id="demt-d" class="field" type="number" step="0.1" min="-15" max="25" value="${it.trend}" title="Demand YoY %">
+        ${isSvc ? '<span class="muted" style="align-self:center;font-size:11px">Service supply is elastic</span>' : `<input id="demt-s" class="field" type="number" step="0.1" min="-20" max="25" value="${it.supTrend}" title="Supply Output YoY %">`}
       </div>
-      <label>Global Volume ($B):</label><input id="demt-vol" class="field" type="number" step="1" value="${+(it.imp / 1e9).toFixed(1)}">
-      <label>Top Producers (ISOs):</label><input id="demt-exp" class="field" value="${esc((it.topExps || []).join(", "))}" placeholder="e.g. SAU, SU, IRN, VEN, IRQ">
-      <label>Top Importers (ISOs):</label><input id="demt-imp" class="field" value="${esc((it.topImps || []).join(", "))}" placeholder="e.g. USA, CHN, JPN, IND">
+      <label>Global Volume ($B):</label><input id="demt-vol" class="field" type="number" step="any" value="${+(it.imp / 1e9).toFixed(1)}">
+      <label>Top Producers (ISOs):</label><input id="demt-exp" class="field" value="${esc((it.topExps || []).join(", "))}" placeholder="e.g. SAU, SU, IRN">
+      <label>Top Importers (ISOs):</label><input id="demt-imp" class="field" value="${esc((it.topImps || []).join(", "))}" placeholder="e.g. USA, CHN, JPN">
       <label>Note / Description:</label><input id="demt-note" class="field" value="${esc(it.note || "")}">
       ${it.custom ? "" : '<label>Reset to Auto:</label><label style="display:flex;align-items:center;gap:6px"><input id="demt-rst" type="checkbox"> Clear GM edits &amp; restore dynamic defaults</label>'}
+      <datalist id="dem-pu-dl">${DEM_PUNIT_OPTS.map(u => `<option value="${esc(u)}">`).join("")}</datalist>
+      <datalist id="dem-su-dl">${DEM_SUNIT_OPTS.map(u => `<option value="${esc(u)}">`).join("")}</datalist>
     </div>`,
     btns, true);
+  if ($("demt-sw")) $("demt-sw").onchange = () => {
+    const nk = $("demt-sw").value;
+    if ($("dem-gm-pick")) $("dem-gm-pick").value = nk;
+    openDemandTune(nk);
+  };
 };
 
-/* GM Add Brand-New Custom Good, Resource, or Service! */
+/* GM Add Brand-New Custom Good, Resource, or Service (with Preset Dropdown!) */
 function openAddGoodModal() {
   if (!GM) return;
-  dialog("GM Add Custom Good, Resource or Service",
-    `<div style="display:grid;grid-template-columns:160px 1fr;gap:7px 10px;align-items:center;min-width:440px">
-      <label>Code / Ticker:</label><input id="dema-k" class="field" placeholder="e.g. HE3, SEMI, TOUR" maxlength="14">
-      <label>Name:</label><input id="dema-nm" class="field" placeholder="e.g. Titanium Sponge or Defense Services">
-      <label>Type &amp; Tile Group:</label><div style="display:flex;gap:6px">
-        <select id="dema-kind" class="field" style="flex:1"><option value="Resource">Resource</option><option value="Goods">Goods</option><option value="Service">Service</option></select>
-        <select id="dema-fam" class="field" style="flex:1.2">${DEM_FAMS.map(([fk,fl]) => `<option value="${fk}">${fl}</option>`).join("")}</select>
+  const presetOpts = '<option value="">— Custom (enter your own) —</option>' +
+    ["Resource", "Goods", "Service"].map(grp =>
+      `<optgroup label="${grp}s">${DEM_PRESETS.filter(p => p.kind === grp).map(p => `<option value="${p.key}">${esc(p.name)} (${esc(p.pUnit)})</option>`).join("")}</optgroup>`
+    ).join("");
+  dialog("GM Add Good, Resource or Service",
+    `<div class="dem-fgrid">
+      <label><b>Quick Preset:</b></label><select id="dema-pre" class="field">${presetOpts}</select>
+      <label>Code / Ticker:</label><input id="dema-k" class="field" placeholder="e.g. TITN, SEMI, TOUR" maxlength="14">
+      <label>Name:</label><input id="dema-nm" class="field" placeholder="Pick a preset above or type a custom name">
+      <label>Type &amp; Category:</label><div class="dem-pair">
+        <select id="dema-kind" class="field"><option value="Resource">Resource</option><option value="Goods">Goods</option><option value="Service">Service</option></select>
+        <select id="dema-fam" class="field">${DEM_FAMS.map(([fk,fl]) => `<option value="${fk}">${fl}</option>`).join("")}</select>
       </div>
-      <label>Unit Price &amp; Metric:</label><div style="display:flex;gap:6px">
-        <input id="dema-p" class="field" type="number" step="0.1" value="100" style="flex:1">
-        <input id="dema-pu" class="field" value="$/kg" placeholder="$/bbl, $/kg, $/t" style="flex:1">
+      <label>Unit Price &amp; Metric:</label><div class="dem-pair">
+        <input id="dema-p" class="field" type="number" step="any" value="100">
+        <input id="dema-pu" class="field" list="dema-pu-dl" value="$/kg" placeholder="$/bbl, $/kg">
       </div>
-      <label>Physical Supply &amp; Unit:</label><div style="display:flex;gap:6px">
-        <input id="dema-sup" class="field" type="number" step="0.1" value="50" style="flex:1">
-        <input id="dema-su" class="field" value="Mt/yr" placeholder="Mt/yr, k t/yr" style="flex:1">
+      <label>Physical Supply &amp; Unit:</label><div class="dem-pair">
+        <input id="dema-sup" class="field" type="number" step="any" value="50">
+        <input id="dema-su" class="field" list="dema-su-dl" value="Mt/yr" placeholder="Mt/yr, k t/yr">
       </div>
-      <label>Demand &amp; Supply YoY (%):</label><div style="display:flex;gap:6px">
-        <input id="dema-d" class="field" type="number" step="0.1" value="3.5" style="flex:1">
-        <input id="dema-s" class="field" type="number" step="0.1" value="2.0" style="flex:1">
+      <label>Demand &amp; Supply YoY (%):</label><div class="dem-pair">
+        <input id="dema-d" class="field" type="number" step="0.1" value="3.5">
+        <input id="dema-s" class="field" type="number" step="0.1" value="2.0">
       </div>
-      <label>Global Volume ($B):</label><input id="dema-vol" class="field" type="number" step="1" value="85">
+      <label>Global Volume ($B):</label><input id="dema-vol" class="field" type="number" step="any" value="85">
       <label>Top Producers (ISOs):</label><input id="dema-exp" class="field" value="USA, DEU, JPN" placeholder="comma-separated ISO codes">
       <label>Top Importers (ISOs):</label><input id="dema-imp" class="field" value="CHN, GBR, FRA" placeholder="comma-separated ISO codes">
       <label>Note / Description:</label><input id="dema-note" class="field" placeholder="Optional market summary">
+      <datalist id="dema-pu-dl">${DEM_PUNIT_OPTS.map(u => `<option value="${esc(u)}">`).join("")}</datalist>
+      <datalist id="dema-su-dl">${DEM_SUNIT_OPTS.map(u => `<option value="${esc(u)}">`).join("")}</datalist>
     </div>`,
     [["Add Item", () => {
       const nm = ($("dema-nm").value || "").trim();
@@ -13058,8 +13124,8 @@ function openAddGoodModal() {
       S.demcustom = S.demcustom.filter(x => x.key !== key);
       S.demcustom.push({
         key, name: nm, kind, fam: $("dema-fam").value || (kind === "Service" ? "services" : "energy"),
-        price08: Math.max(0.01, +$("dema-p").value || 100), pUnit: ($("dema-pu").value || "$/unit").trim(),
-        sup08: kind === "Service" ? null : Math.max(0.01, +$("dema-sup").value || 10),
+        price08: Math.max(0.001, +$("dema-p").value || 100), pUnit: ($("dema-pu").value || "$/unit").trim(),
+        sup08: kind === "Service" ? null : Math.max(0.001, +$("dema-sup").value || 10),
         supUnit: kind === "Service" ? "Elastic" : ($("dema-su").value || "Mt/yr").trim(),
         trend: +$("dema-d").value || 0, supTrend: +$("dema-s").value || 0,
         volB: Math.max(0.1, +$("dema-vol").value || 50),
@@ -13072,6 +13138,24 @@ function openAddGoodModal() {
       logActivity("GM added Good/Service: " + nm + " (" + key + ")", "edit");
       save(); render();
     }, true], ["Cancel", () => {}]], true);
+  if ($("dema-pre")) $("dema-pre").onchange = () => {
+    const p = DEM_PRESETS.find(x => x.key === $("dema-pre").value);
+    if (!p) return;
+    $("dema-k").value = p.key;
+    $("dema-nm").value = p.name;
+    $("dema-kind").value = p.kind;
+    $("dema-fam").value = p.fam;
+    $("dema-p").value = p.price;
+    $("dema-pu").value = p.pUnit;
+    $("dema-sup").value = p.sup != null ? p.sup : "";
+    $("dema-su").value = p.supUnit;
+    $("dema-d").value = p.d;
+    $("dema-s").value = p.s;
+    $("dema-vol").value = p.vol;
+    $("dema-exp").value = p.exp;
+    $("dema-imp").value = p.imp;
+    $("dema-note").value = p.note;
+  };
 }
 
 if ($("dem-add")) $("dem-add").onclick = () => openAddGoodModal();
