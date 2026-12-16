@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta id="vp-meta" name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, user-scalable=yes">
 <title>ECODOC</title>
-<!-- ECODOC v20 · Natural Earth 1:50m HD + GM Goods & Oil-GDP -->
+<!-- ECODOC v21 · Real GDP Fix + Universal GM Goods Editor -->
 <meta name="description" content="ECODOC 2008 Global Economic Register — Vista Aero Glass, HD World Map, Pop-Out Leaderboards & GM Suite">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -3237,7 +3237,7 @@ body.dark #sim-tbl tbody tr.sim-selrow{background:rgba(56,148,248,.24) !importan
           <button type="button" class="btn sm" data-demf="declining">Declining</button>
         </span>
         <span class="grow"></span>
-        <button type="button" class="btn gmui" id="dem-ed-oil" title="Quick-edit Crude Oil benchmark price, output &amp; trend">&#9981; Edit Oil ($/bbl)</button>
+        <span class="gmui" style="display:inline-flex;align-items:center;gap:4px"><select id="dem-gm-pick" class="field" style="max-width:195px" aria-label="Pick Good or Service to edit"></select><button type="button" class="btn" id="dem-ed-sel" title="Edit the selected Good, Resource, or Service">&#9998; Edit Item...</button></span>
         <button type="button" class="btn def gmui" id="dem-add" title="Add a new custom Good, Resource, or Service">+ Add Good / Service</button>
         <button type="button" class="btn lb-pop-btn" data-lbpop="dem" title="Open full-screen searchable leaderboard">&#10530; Pop Out Leaderboard</button>
       </div>
@@ -3811,10 +3811,36 @@ function levelOf(key, id, base, y, rate) {
   for (let t = BASE + 1; t <= y; t++) { v *= 1 + rate(t) / 100; const o = ovGet(key, id, t); if (o != null) v = o; }
   return v;
 }
-const nomLevel = (iso, y) => levelOf("gdp", iso, NBY[iso].gdp, y, t => growthOf(iso, t));
+const usdInflRate = t => Math.max(-2, Math.min(8, rateOf("USA", t)));
+const nomLevel = (iso, y) => levelOf("gdp", iso, NBY[iso].gdp, y, t => ((1 + growthOf(iso, t) / 100) * (1 + usdInflRate(t) / 100) - 1) * 100);
 const popLevel = (iso, y) => levelOf("pop", iso, NBY[iso].pop, y, t => popgOf(iso, t));
-const deflOf = (n, y) => y < BASE ? 100 : levelOf("defl", n.iso, 100, y, t => rateOf(CBY[n.cur].anchor, t));
-function nominalGrowth(iso, y) { return nomLevel(iso, y) / NBY[iso].gdp; }   // cumulative economic growth since 2008 (including Game Master changes)
+const deflBaseOf = n => Math.max(20, 100 + rateOf(n.iso, BASE));
+const deflOf = (n, y) => {
+  if (y < BASE) {
+    const r0 = Math.max(-5, Math.min(40, rateOf(n.iso, BASE)));
+    return Math.max(20, 100 / Math.pow(1 + r0 / 100, BASE - 1 - y));
+  }
+  return levelOf("defl", n.iso, deflBaseOf(n), y, t => rateOf(n.iso, t));
+};
+const realLevel = (iso, y) => {
+  const n = NBY[iso];
+  if (!n) return 0;
+  const nom0 = ovGet("gdp", iso, BASE) ?? n.gdp;
+  const d0 = ovGet("defl", iso, BASE) ?? deflBaseOf(n);
+  const r0 = nom0 / (Math.max(1, d0) / 100);
+  if (y <= BASE) return r0;
+  let v = r0;
+  for (let t = BASE + 1; t <= y; t++) {
+    v *= 1 + growthOf(iso, t) / 100;
+    const og = ovGet("gdp", iso, t);
+    if (og != null) {
+      const df = deflOf(n, t);
+      v = og / (Math.max(1, df) / 100);
+    }
+  }
+  return v;
+};
+function nominalGrowth(iso, y) { return nomLevel(iso, y) / NBY[iso].gdp; }   // cumulative nominal USD GDP ratio since 2008
 function compute() {
   const y = S.year, ratio = {};
   for (const c of CUR) ratio[c.code] = levelOf("ratio", c.code, c.fx, y, t => rateOf(c.anchor, t));
@@ -3862,8 +3888,8 @@ function compute() {
     const nom = n.gdp * nominalGrowth(n.iso, y);     // nominal GDP, US$ bn: economic growth only
     const nomLocal = nom * c.anchor;                 // bn of local currency, converted at the PPP deflator (units per US$)
     const pppd = (PLI[n.iso] || 1) * c.ratio;           // PPP deflator: local currency per international $ (US$ basis)
-    const defl = deflOf(n, y);                        // GDP deflator, 100 in 2008 for every nation
-    const real = nom / defl * 100;                   // real GDP = nominal GDP / deflator x 100
+    const defl = deflOf(n, y);                        // GDP deflator (2007 = 100; reflects 2008+ inflation)
+    const real = realLevel(n.iso, y);                 // real GDP in constant 2007 US$ bn (deflated in 2008, grows strictly by real GDP growth in 2009+)
     return { ...n, pli: PLI[n.iso] || 1, ppp: nomLocal / pppd, pppd, gdpg: growthOf(n.iso, y), rate: rateOf(n.iso, y), ratio: c.ratio, defl, nomLocal, real, nom, market: c.market, pop: popLevel(n.iso, y), popg: popgOf(n.iso, y), hdi: hdiOf(n.iso, y), cpi: cpiOf(n.iso, y), unemp: unempOf(n.iso, y), budg: budgetOf(n.iso, y) };
   });
   return { cur, nat };
@@ -3912,7 +3938,7 @@ const NCOLS = [
   { k: "gdp", l: "Nominal GDP (US$ bn)", lf: "Nominal GDP (US$)", r: 1, tip: "Measured in current base US dollars (2008), moving with economic growth." },
   { k: "gdpcap", l: "GDP per Capita (US$)", r: 1, tip: "Nominal GDP divided by population." },
   { k: "gdpl", l: "Nominal GDP (local currency, bn)", lf: "Nominal GDP (local currency)", r: 1 },
-  { k: "real", l: "Real GDP (US$ bn)", lf: "Real GDP (US$)", r: 1, tip: "Nominal GDP divided by the GDP deflator, times 100. The deflator is 100 in 2008 for every nation, so real and nominal GDP match in the base year." },
+  { k: "real", l: "Real GDP (US$ bn)", lf: "Real GDP (US$)", r: 1, tip: "Inflation-adjusted GDP in constant 2007 US$ bn (2008 Nominal GDP divided by the 2008 GDP deflator, then compounding strictly by real GDP growth each year)." },
   { k: "gdpg", l: "GDP Growth Rate", r: 1, tip: "Real economic growth for the year. Nominal GDP in US dollars changes only through this rate. You can edit it for years after 2008." },
   { k: "ppp", l: "GDP (PPP, int'l US$ bn)", lf: "GDP (PPP, int'l US$)", r: 1, tip: "Nominal GDP in local currency divided by the PPP deflator." },
   { k: "pppd", l: "PPP Deflator", r: 1, tip: "Local currency needed to buy what 1 US dollar buys in the US. It starts from the 2008 exchange rate adjusted for the nation's price level (IMF and World Bank figures). Inflation raises it each year, it drives exchange rates, and it creates GDP (PPP)." },
@@ -3923,7 +3949,7 @@ const NCOLS = [
   { k: "unemp", l: "Unemployment", r: 1, tip: "Unemployment rate (% of labor force)." },
   { k: "budg", l: "Budget Balance", r: 1, tip: "Government fiscal balance as % of nominal GDP (surplus / deficit)." },
   { k: "rate", l: "Inflation Rate", r: 1 },
-  { k: "defl", l: "GDP Deflator (2008 = 100)", r: 1, tip: "Starts at 100 for every nation in 2008 and rises with each year's inflation." },
+  { k: "defl", l: "GDP Deflator (2007 = 100)", r: 1, tip: "Equals 100 + 2008 inflation in 2008 and compounds each year with the nation's inflation rate." },
   { k: "exp", l: "Expenditure", r: 1 },
   { k: "rev", l: "Revenue", r: 1 },
   { k: "net", l: "Net Income", r: 1 },
@@ -5599,7 +5625,7 @@ const TBP = {"USA":-6.04,"SU":2.21,"DEU":4.62,"JPN":0.86,"GBR":-3.37,"FRA":-2.73
 const wc = { iso: "USA" };
 const nomAt = (n, y) => y >= BASE ? nomLevel(n.iso, y) : n.gdp * Math.pow((NOM03[n.iso] || n.gdp * 0.65) / n.gdp, (BASE - y) / 5);
 const infAt = (n, y) => y >= BASE ? rateOf(n.iso, y) : (INFH[n.iso] ? INFH[n.iso][y - 2003] : Math.max(0, n.infl * (0.7 + (hash(n.iso + y) % 61) / 100)));
-const realAt = (n, y) => nomAt(n, y) / (deflOf(n, y) / 100);
+const realAt = (n, y) => y >= BASE ? realLevel(n.iso, y) : nomAt(n, y) / (Math.max(1, deflOf(n, y)) / 100);
 const tbAdj = (iso, y) => { const m = S.tba && S.tba[iso]; if (!m) return 0; let v = 0, b = -1; for (const k in m) if (+k <= y && +k > b) { b = +k; v = +m[k] || 0; } return v; };   /* Game Master trade-balance shifts, in points of GDP, from the year given onward */
 const tbAt = (n, y) => { const p = (TBP[n.iso] || 0) + tbAdj(n.iso, y), f = y >= BASE ? 1 : 1 + ((hash(n.iso + "t" + y) % 41) - 20) / 50; return p * f / 100 * nomAt(n, y); };
 const popAt = (n, y) => y >= BASE ? popLevel(n.iso, y) : n.pop * Math.pow(1 + n.popg / 100, y - BASE);
@@ -6583,7 +6609,7 @@ function nwEco(iso, n, x) {
   const R = (label, o, val, can, suf = "") => `<tr><th>${label}</th><td class="r${suf ? " sf" : ""}">${o.op ? fIn(o, val, can, "fg" + bigc()) + suf : val + suf}</td></tr>`;
   const fx = fxT(iso), eco = [
     R("Inflation (yearly rate)", { op: "nat", k: "r" }, +n.rate.toFixed(3), GM, "%"),
-    R("GDP deflator (2008 = 100)", { op: "nat", k: "defl" }, +n.defl.toFixed(3), GM),
+    R("GDP deflator (2007 = 100)", { op: "nat", k: "defl" }, +n.defl.toFixed(3), GM),
     R("PPP deflator", { op: "nat", k: "pppd" }, +n.pppd.toPrecision(6), GM),
     R(fullNums ? "GDP, nominal (US$)" : "GDP, nominal (US$ bn)", { op: "nat", k: "gdp" }, fv("gdp", n.nom, 3), GM),
     R("GDP, real (US$ bn)", {}, f1.format(n.real), false), R("GDP, PPP (int'l US$ bn)", {}, f1.format(n.ppp), false),
@@ -12790,7 +12816,14 @@ function renderOecTreemap(allItems, container) {
       if (!tile) return;
       const k = tile.dataset.oecK;
       oecSelected = oecSelected === k ? "" : k;
+      if ($("dem-gm-pick") && k) $("dem-gm-pick").value = k;
       renderDemand();
+    });
+    mapEl.addEventListener("dblclick", e => {
+      if (!GM) return;
+      const tile = e.target.closest("[data-oec-k]");
+      if (!tile) return;
+      openDemandTune(tile.dataset.oecK);
     });
   }
 }
@@ -12836,10 +12869,21 @@ renderDemand = function () {
 
   renderOecTreemap(all, $("dem-charts"));
 
+  // Keep the GM item picker populated with EVERY Good, Resource & Service and synced with any clicked OEC tile!
+  if ($("dem-gm-pick")) {
+    const prevPick = oecSelected || $("dem-gm-pick").value || (rows[0] && rows[0].key) || "OIL";
+    const sortedAll = all.slice().sort((a, b) => a.name.localeCompare(b.name));
+    $("dem-gm-pick").innerHTML = sortedAll.map(it => {
+      const tag = it.kind === "Service" ? "SRV" : (it.kind === "Resource" ? it.key : "HS " + it.key);
+      return `<option value="${esc(it.key)}"${it.key === prevPick ? " selected" : ""}>${esc(it.name)} (${esc(tag)})</option>`;
+    }).join("");
+    if ($("dem-gm-pick").value !== prevPick && all.some(x => x.key === prevPick)) $("dem-gm-pick").value = prevPick;
+  }
+
   const maxImp = Math.max(1, ...rows.map(r => r.imp));
   const natFlags = list => list.map(iso => `<span title="${esc((NBY[iso] && NBY[iso].name) || iso)}" style="display:inline-flex;align-items:center;gap:3px;margin-right:4px">${flagHtml(iso, "sm")}<span style="font-size:11px">${iso}</span></span>`).join("");
   if ($("tbl-dem")) {
-    $("tbl-dem").innerHTML = `<thead><tr><th>#</th><th>Good / Resource / Service</th><th>Type</th><th class="r">Physical Supply</th><th class="r">Live Unit Price</th><th class="r">Global Volume</th><th class="r">Demand YoY</th><th>Balance</th><th>Top Producers</th><th></th></tr></thead><tbody>` +
+    $("tbl-dem").innerHTML = `<thead><tr><th>#</th><th>Good / Resource / Service</th><th>Type</th><th class="r">Physical Supply</th><th class="r">Live Unit Price</th><th class="r">Global Volume</th><th class="r">Demand YoY</th><th>Balance</th><th>Top Producers</th></tr></thead><tbody>` +
       rows.map((r, i) => {
         const supCell = GM && r.kind !== "Service"
           ? `<input class="rate fg" style="width:66px" data-dem-in="sup" data-dem-k="${esc(r.key)}" value="${r.supNow >= 100 ? +r.supNow.toFixed(1) : +r.supNow.toFixed(2)}" inputmode="decimal" title="Edit physical supply (${esc(r.supUnit)})"> <span class="muted" style="font-size:10.5px">${esc(r.supUnit)}</span>`
@@ -12850,9 +12894,10 @@ renderDemand = function () {
         const trendCell = GM
           ? `<input class="rate fg" style="width:56px" data-dem-in="d" data-dem-k="${esc(r.key)}" value="${+r.trend.toFixed(1)}" inputmode="decimal" title="Edit YoY demand trend (%)">% `
           : `<span class="tpill tp-${r.trend >= 1.4 ? "g" : r.trend < 0 ? "r" : "o"}">${r.trend >= 0 ? "&#9650; +" : "&#9660; "}${f1.format(r.trend)}%</span>`;
-        return `<tr>
+        const edBtn = GM ? ` <button type="button" class="btn sm" style="padding:1px 7px;font-size:10.5px" data-dem-ed="${esc(r.key)}">&#9998; Edit</button>` : "";
+        return `<tr data-dem-row="${esc(r.key)}">
           <td class="muted">${i + 1}</td>
-          <td><b>${esc(r.name)}</b> <span class="iso-b">${esc(r.kind === "Service" ? "SRV" : (r.kind === "Resource" ? r.key : "HS " + r.key))}</span>${r.custom ? ' <span class="bdg-pill ok" style="font-size:9.5px">Custom</span>' : (r.edited ? ' <span class="bdg-pill neu" style="font-size:9.5px">Edited</span>' : "")}${r.note ? `<div class="muted" style="font-size:10.5px;max-width:290px;white-space:normal">${esc(r.note)}</div>` : ""}</td>
+          <td><b>${esc(r.name)}</b> <span class="iso-b">${esc(r.kind === "Service" ? "SRV" : (r.kind === "Resource" ? r.key : "HS " + r.key))}</span>${edBtn}${r.custom ? ' <span class="bdg-pill ok" style="font-size:9.5px">Custom</span>' : (r.edited ? ' <span class="bdg-pill neu" style="font-size:9.5px">Edited</span>' : "")}${r.note ? `<div class="muted" style="font-size:10.5px;max-width:290px;white-space:normal">${esc(r.note)}</div>` : ""}</td>
           <td><span class="sec-pill">${esc(r.kind)}</span></td>
           <td class="r" style="white-space:nowrap">${supCell}</td>
           <td class="r" style="white-space:nowrap">${priceCell}</td>
@@ -12860,7 +12905,6 @@ renderDemand = function () {
           <td class="r" style="white-space:nowrap">${trendCell}</td>
           <td><span class="bdg-pill ${r.bal.includes("Deficit") || r.bal === "Tight Supply" ? "dn" : r.bal === "Ample Supply" ? "ok" : "neu"}">${esc(r.bal)}</span></td>
           <td style="white-space:nowrap">${natFlags(r.topExps)}</td>
-          <td class="r">${GM ? `<button type="button" class="btn sm" data-dem-ed="${esc(r.key)}">Edit</button>` : ""}</td>
         </tr>`;
       }).join("") + `</tbody>`;
   }
@@ -13031,7 +13075,16 @@ function openAddGoodModal() {
 }
 
 if ($("dem-add")) $("dem-add").onclick = () => openAddGoodModal();
-if ($("dem-ed-oil")) $("dem-ed-oil").onclick = () => openDemandTune("OIL");
+if ($("dem-ed-sel")) $("dem-ed-sel").onclick = () => {
+  const k = ($("dem-gm-pick") && $("dem-gm-pick").value) || oecSelected || "OIL";
+  openDemandTune(k);
+};
+document.addEventListener("click", e => {
+  const row = e.target.closest("tr[data-dem-row]");
+  if (row && !e.target.closest("input,button") && $("dem-gm-pick")) {
+    $("dem-gm-pick").value = row.dataset.demRow;
+  }
+});
 
 document.addEventListener("click", e => {
   const m = e.target.closest("[data-oecm]");
