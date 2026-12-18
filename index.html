@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta id="vp-meta" name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, user-scalable=yes">
 <title>ECODOC</title>
-<!-- ECODOC v33 · Curvier Sculpted Jewel Arrows (Zero-Jitter Zoom) + Modern Uniform Glass Stock Ticker + Centered Taskbar Start Icon -->
+<!-- ECODOC v34 · Fixed Tools Dropdown + Sphere-Scoped Economic Shocks & Crises (Global | One Sphere | Multiple Spheres) -->
 <meta name="description" content="ECODOC 2008 Global Economic Register — Vista Aero Glass, HD World Map, Pop-Out Leaderboards & GM Suite">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -5521,6 +5521,59 @@ body:not(.skin-win11):not(.skin-macos):not(.skin-max) .taskbar {
   transform: translateY(-0.5px);
 }
 
+
+/* V34 Tools Dropdown & Sphere-Scoped Shocks UI */
+#tools-wrap { position: relative !important; display: inline-flex !important; align-items: center; }
+#tools-pop.tools-drop {
+  position: absolute !important;
+  top: calc(100% + 5px) !important;
+  left: 0 !important;
+  min-width: 248px !important;
+  z-index: 650 !important;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 5px !important;
+  border-radius: 10px !important;
+  background: rgba(255, 255, 255, 0.97) !important;
+  backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid rgba(28, 96, 174, 0.28) !important;
+  box-shadow: 0 12px 30px rgba(10, 32, 66, 0.22), inset 0 1px 0 #ffffff !important;
+}
+#tools-pop[hidden] { display: none !important; }
+#tools-pop button {
+  display: flex !important; align-items: center !important; justify-content: flex-start !important; gap: 7px !important; width: 100%; text-align: left;
+  padding: 7px 10px !important; border: 0 !important; border-radius: 7px !important;
+  background: transparent !important; color: #12345a !important; font-size: 12px !important; font-weight: 600 !important;
+  cursor: pointer; transition: background 0.12s ease, color 0.12s ease;
+}
+#tools-pop button:hover {
+  background: rgba(25, 112, 214, 0.12) !important; color: #0a4692 !important;
+}
+body.dark #tools-pop.tools-drop {
+  background: rgba(16, 30, 50, 0.96) !important; border-color: rgba(94, 160, 235, 0.34) !important;
+}
+body.dark #tools-pop button { color: #dceeff !important; }
+body.dark #tools-pop button:hover { background: rgba(64, 148, 240, 0.22) !important; color: #ffffff !important; }
+
+.shk-scope-b {
+  display: inline-block; font-size: 10px; font-weight: 700; padding: 1px 7px; border-radius: 99px;
+  background: rgba(25, 108, 206, 0.13); color: #114e99; border: 1px solid rgba(25, 108, 206, 0.28);
+  margin: 0 4px;
+}
+.shk-sp-grid { display: flex; flex-wrap: wrap; gap: 5px; }
+.shk-sp-chip {
+  display: inline-flex; align-items: center; gap: 5px; cursor: pointer;
+  padding: 4px 8px; border-radius: 7px; font-size: 11px; font-weight: 600; color: #17375c;
+  background: rgba(242, 247, 255, 0.95); border: 1px solid rgba(30, 96, 174, 0.22);
+  user-select: none; transition: background 0.12s, border-color 0.12s;
+}
+.shk-sp-chip:hover { background: #e3f0ff; border-color: #2575d6; }
+.shk-sp-chip i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: none; }
+.shk-sp-chip input { margin: 0; accent-color: #1971d4; }
+body.dark .shk-sp-chip { background: #162b46; color: #dceeff; border-color: rgba(94, 160, 235, 0.3); }
+body.dark .shk-scope-b { background: rgba(56, 142, 245, 0.22); color: #9ad0ff; }
+
 </style>
 </head>
 <body>
@@ -5757,10 +5810,11 @@ body:not(.skin-win11):not(.skin-macos):not(.skin-max) .taskbar {
       <div class="colw" id="tools-wrap">
         <button type="button" class="btn" id="b-tools" aria-haspopup="true">&#9881; Tools &#9662;</button>
         <div class="drop tools-drop" id="tools-pop" hidden>
-          <button type="button" id="b-cmp"><svg width="13" height="13" viewBox="0 0 16 16" style="vertical-align:-2px;margin-right:3px"><path d="M8 2v12M3 5h10M3 5l-2 5h4zm10 0l-2 5h4z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>Compare Nations...</button>
-          <button type="button" id="b-shocks-m" class="gmui">&#9889; Global Shocks &amp; Crises...</button>
-          <button type="button" id="b-sim">&#129514; Hypothetical Nation Simulator...</button>
-          <button type="button" id="b-log">&#128220; Economic Chronicle / Log...</button>
+          <button type="button" id="b-cmp"><svg width="13" height="13" viewBox="0 0 16 16" style="vertical-align:-2px;margin-right:5px"><path d="M8 2v12M3 5h10M3 5l-2 5h4zm10 0l-2 5h4z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>Compare Nations...</button>
+          <button type="button" id="b-shocks-m" class="gmui"><svg width="13" height="13" viewBox="0 0 16 16" style="vertical-align:-2px;margin-right:5px"><path d="M9 1L3 9h4.5L6.5 15 13 7H8.5z" fill="#e07a10"/></svg>Global Shocks &amp; Crises...</button>
+          <button type="button" id="b-sim"><svg width="13" height="13" viewBox="0 0 16 16" style="vertical-align:-2px;margin-right:5px"><path d="M6 2h4M7 2v4L3.2 13a1 1 0 0 0 .9 1.5h7.8a1 1 0 0 0 .9-1.5L9 6V2" fill="none" stroke="#1b6fd6" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Hypothetical Nation Simulator...</button>
+          <button type="button" id="b-log"><svg width="13" height="13" viewBox="0 0 16 16" style="vertical-align:-2px;margin-right:5px"><rect x="3" y="2" width="10" height="12" rx="1.5" fill="none" stroke="#0d8a7b" stroke-width="1.4"/><path d="M5.5 5.5h5M5.5 8.5h5M5.5 11.5h3.5" stroke="#0d8a7b" stroke-width="1.3" stroke-linecap="round"/></svg>Economic Chronicle / Log...</button>
+          <button type="button" id="b-gm-m" class="gmui"><svg width="13" height="13" viewBox="0 0 16 16" style="vertical-align:-2px;margin-right:5px"><polygon points="8,1.5 9.9,5.5 14.3,6.1 11.1,9.2 11.9,13.6 8,11.5 4.1,13.6 4.9,9.2 1.7,6.1 6.1,5.5" fill="#d97706"/></svg>GM Control Center...</button>
         </div>
       </div>
       <button type="button" class="btn has-shk" id="b-shocks" title="Active Global Shocks" hidden>&#9889; Shocks</button>
@@ -14899,12 +14953,28 @@ const SHOCK_CATALOG = {
 function activeShocksFor(y = S.year) {
   return (S.shocks || []).filter(sh => y >= sh.y0 && y < sh.y0 + (sh.dur || 2));
 }
+function shockSphereMult(sh, iso) {
+  if (!sh || !sh.scope || sh.scope === "all") return 1;
+  const spList = Array.isArray(sh.spheres) ? sh.spheres : [];
+  if (!spList.length) return 1;
+  const si = (typeof soiOf === "function") ? soiOf(iso) : { sp: "NONE", rival: null };
+  if (spList.includes(si.sp)) return 1;
+  if (si.rival && spList.includes(si.rival)) return 0.65; // Contested battleground spillover
+  return 0;
+}
+function shockScopeLabel(sh) {
+  if (!sh || !sh.scope || sh.scope === "all" || !Array.isArray(sh.spheres) || !sh.spheres.length) return "Global (Everyone)";
+  const names = sh.spheres.map(id => (typeof SOI_SPHERES !== "undefined" && SOI_SPHERES[id]) ? SOI_SPHERES[id].name.replace(" Sphere", "") : id);
+  return sh.spheres.length === 1 ? ((typeof SOI_SPHERES !== "undefined" && SOI_SPHERES[sh.spheres[0]]) ? SOI_SPHERES[sh.spheres[0]].name : sh.spheres[0]) : names.join(" + ") + " Spheres";
+}
 function shockEffect(iso, y = S.year) {
   const out = { dg: 0, di: 0, ds: 0, du: 0, dfdi: 0, dtr: 0 };
   const list = activeShocksFor(y);
   if (!list.length) return out;
   for (const sh of list) {
-    const decay = Math.pow(0.65, y - sh.y0);
+    const spM = shockSphereMult(sh, iso);
+    if (!(spM > 0)) continue;
+    const decay = Math.pow(0.65, y - sh.y0) * spM;
     const sev = (sh.sev || 1) * decay;
     if (sh.kind === "custom") {
       if (sh.targets && sh.targets.length && !sh.targets.includes(iso)) continue;
@@ -15197,35 +15267,56 @@ function openShocksModal() {
   }
   const act = activeShocksFor(S.year);
   const actHtml = act.length
-    ? act.map((sh, idx) => `<div class="shk-act"><span><b>${esc(sh.label || (SHOCK_CATALOG[sh.kind] && SHOCK_CATALOG[sh.kind].name) || sh.kind)}</b> (FY ${sh.y0}–${sh.y0 + (sh.dur || 2) - 1} &middot; Severity ${sh.sev}x)</span>${GM ? `<button type="button" class="btn sm" data-shk-del="${sh.id}">Clear</button>` : ""}</div>`).join("")
+    ? act.map(sh => `<div class="shk-act"><span><b>${esc(sh.label || (SHOCK_CATALOG[sh.kind] && SHOCK_CATALOG[sh.kind].name) || sh.kind)}</b> <span class="shk-scope-b">${esc(shockScopeLabel(sh))}</span> <span class="muted">(FY ${sh.y0}&ndash;${sh.y0 + (sh.dur || 2) - 1} &middot; Severity ${sh.sev}x)</span></span>${GM ? `<button type="button" class="btn sm" data-shk-del="${sh.id}">Clear</button>` : ""}</div>`).join("")
     : `<div class="muted" style="padding:6px 0">No active global shocks in FY ${S.year}.</div>`;
 
   const catOpts = Object.entries(SHOCK_CATALOG).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join("") + `<option value="custom">Custom Targeted Shock / Sanctions</option>`;
-  const gmForm = GM ? `
-    <fieldset style="margin-top:10px"><legend>Trigger New Global Shock (FY ${S.year})</legend>
+  const spList = typeof SOI_SPHERES !== "undefined" ? Object.values(SOI_SPHERES) : [];
+  const spOpts = spList.map(sp => `<option value="${sp.id}">${esc(sp.name)}${sp.bloc && sp.bloc !== "Non-Aligned" && !sp.bloc.startsWith("None") ? " (" + esc(sp.bloc) + ")" : ""}</option>`).join("");
+  const spMultiChips = spList.map(sp => `<label class="shk-sp-chip"><input type="checkbox" class="shk-sp-cb" value="${sp.id}"${sp.id === "USA" || sp.id === "DEU" ? " checked" : ""}><i style="background:${sp.hex}"></i><span>${esc(sp.name.replace(" Sphere",""))}</span></label>`).join("");
+
+  const gmForm = `
+    <fieldset style="margin-top:10px"><legend>Trigger New Economic Shock / Crisis (FY ${S.year})</legend>
       <div style="display:grid;grid-template-columns:130px 1fr;gap:8px;align-items:center">
         <label>Event Type:</label><select id="shk-kind" class="field">${catOpts}</select>
+        <label>Target Scope:</label>
+        <div class="pop3-seg" id="shk-scope-seg">
+          <button type="button" class="pop3-btn on" data-shk-sc="all">Everyone (Global)</button>
+          <button type="button" class="pop3-btn" data-shk-sc="one">One Sphere</button>
+          <button type="button" class="pop3-btn" data-shk-sc="multi">Multiple Spheres</button>
+        </div>
+        <label id="shk-sp1-lbl" style="display:none">Select Sphere:</label>
+        <select id="shk-sp1" class="field" style="display:none">${spOpts}</select>
+        <label id="shk-spm-lbl" style="display:none;align-self:start;padding-top:4px">Select Spheres:</label>
+        <div id="shk-spm" class="shk-sp-grid" style="display:none">${spMultiChips}</div>
         <label>Severity:</label><select id="shk-sev" class="field"><option value="0.6">Mild (0.6x)</option><option value="1.0" selected>Moderate (1.0x)</option><option value="1.6">Severe (1.6x)</option></select>
         <label>Duration (yrs):</label><input id="shk-dur" class="field" type="number" min="1" max="6" value="2">
-        <label id="shk-tlbl" style="display:none">Targets (ISOs):</label><input id="shk-targs" class="field" placeholder="e.g. USA,DEU,TUR (blank=all)" style="display:none">
+        <label id="shk-tlbl" style="display:none">Targets (ISOs):</label><input id="shk-targs" class="field" placeholder="e.g. USA,DEU,TUR (blank=all in scope)" style="display:none">
       </div>
       <div id="shk-prev" class="shk-prev"></div>
-    </fieldset>` : `<p class="muted" style="margin-top:8px">Only the Game Master can trigger or clear global economic shocks.</p>`;
+    </fieldset>`;
 
-  const btns = GM
-    ? [["Trigger Shock", () => {
-        const kind = $("shk-kind").value, sev = +$("shk-sev").value || 1, dur = Math.max(1, Math.min(6, +$("shk-dur").value || 2));
-        const tRaw = ($("shk-targs") ? $("shk-targs").value : "").trim().toUpperCase();
-        const targets = tRaw ? tRaw.split(/[\s,]+/).filter(Boolean) : [];
-        const label = kind === "custom" ? ("Custom Shock" + (targets.length ? " (" + targets.join(", ") + ")" : "")) : SHOCK_CATALOG[kind].name;
-        S.shocks ||= [];
-        const entry = { id: "shk" + Date.now(), kind, label, y0: S.year, dur, sev, targets };
-        if (kind === "custom") { entry.dg = -2.2 * sev; entry.di = 2.4 * sev; entry.ds = -14 * sev; entry.du = 1.2 * sev; entry.dfdi = -20 * sev; entry.dtr = -15 * sev; }
-        S.shocks.push(entry);
-        logActivity("Triggered " + label + " (Severity " + sev + "x, " + dur + " yrs)", "shock");
-        save(); render();
-      }, true], ["Close", () => {}]]
-    : [["Close", () => {}, true]];
+  let scopeMode = "all";
+  const getSelSpheres = () => {
+    if (scopeMode === "all") return [];
+    if (scopeMode === "one") return [$("shk-sp1") ? $("shk-sp1").value : "DEU"];
+    return [...document.querySelectorAll("#shk-spm .shk-sp-cb:checked")].map(x => x.value);
+  };
+
+  const btns = [["Trigger Shock", () => {
+    const kind = $("shk-kind").value, sev = +$("shk-sev").value || 1, dur = Math.max(1, Math.min(6, +$("shk-dur").value || 2));
+    const tRaw = ($("shk-targs") ? $("shk-targs").value : "").trim().toUpperCase();
+    const targets = tRaw ? tRaw.split(/[\s,]+/).filter(Boolean) : [];
+    const spheres = getSelSpheres();
+    const finalScope = (scopeMode !== "all" && spheres.length) ? scopeMode : "all";
+    const baseLbl = kind === "custom" ? ("Custom Shock" + (targets.length ? " (" + targets.join(", ") + ")" : "")) : SHOCK_CATALOG[kind].name;
+    S.shocks ||= [];
+    const entry = { id: "shk" + Date.now(), kind, label: baseLbl, y0: S.year, dur, sev, targets, scope: finalScope, spheres: finalScope === "all" ? [] : spheres };
+    if (kind === "custom") { entry.dg = -2.2 * sev; entry.di = 2.4 * sev; entry.ds = -14 * sev; entry.du = 1.2 * sev; entry.dfdi = -20 * sev; entry.dtr = -15 * sev; }
+    S.shocks.push(entry);
+    logActivity("Triggered " + baseLbl + " [" + shockScopeLabel(entry) + "] (Severity " + sev + "x, " + dur + " yrs)", "shock");
+    save(); render();
+  }, true], ["Close", () => {}]];
 
   dialog("Global Economic Shocks & Crises — FY " + S.year,
     `<div style="min-width:0;width:100%"><div style="font-weight:700;margin-bottom:4px">Active Shocks in FY ${S.year}</div><div id="shk-list">${actHtml}</div>${gmForm}</div>`,
@@ -15237,14 +15328,39 @@ function openShocksModal() {
     const isC = k === "custom";
     if ($("shk-tlbl")) $("shk-tlbl").style.display = isC ? "" : "none";
     if ($("shk-targs")) $("shk-targs").style.display = isC ? "" : "none";
-    if (isC) { el.innerHTML = "Applies targeted sanctions/shock: GDP growth, inflation, equities, trade &amp; FDI impact on chosen nations."; return; }
+    if ($("shk-sp1-lbl")) $("shk-sp1-lbl").style.display = scopeMode === "one" ? "" : "none";
+    if ($("shk-sp1")) $("shk-sp1").style.display = scopeMode === "one" ? "" : "none";
+    if ($("shk-spm-lbl")) $("shk-spm-lbl").style.display = scopeMode === "multi" ? "" : "none";
+    if ($("shk-spm")) $("shk-spm").style.display = scopeMode === "multi" ? "" : "none";
+
+    const spheres = getSelSpheres();
+    const tmpSh = { scope: scopeMode, spheres };
+    const hitNats = NAT.filter(n => shockSphereMult(tmpSh, n.iso) > 0);
+    const scopeSummary = scopeMode === "all"
+      ? `<b>Scope:</b> Global — affects all <b>${NAT.length}</b> sovereign states.`
+      : spheres.length
+      ? `<b>Scope:</b> ${esc(shockScopeLabel(tmpSh))} — affects <b>${hitNats.length}</b> nations (100% aligned / 65% contested spillover; 0% outside).`: `<b style="color:#c22">Select at least one Sphere above</b> (otherwise defaults to Global).`;
+
+    if (isC) { el.innerHTML = `<div style="margin-bottom:4px">${scopeSummary}</div>Applies targeted sanctions/shock: GDP growth, inflation, equities, trade &amp; FDI impact on chosen nations.`; return; }
     const cat = SHOCK_CATALOG[k] || SHOCK_CATALOG.oil;
-    const sample = ["USA","DEU","SAU","JPN","TUR","SU"].map(iso => {
-      const r = cat.eval(iso, sev);
+    const sampleIsos = (scopeMode === "all" ? ["USA","DEU","SAU","JPN","TUR","SU"] : hitNats.slice().sort((a,b)=>(E.by[b.iso]?E.by[b.iso].nom:b.gdp)-(E.by[a.iso]?E.by[a.iso].nom:a.gdp)).slice(0, 6).map(n => n.iso));
+    const sample = sampleIsos.map(iso => {
+      const m = shockSphereMult(tmpSh, iso);
+      const r = cat.eval(iso, sev * m);
       return `<span class="shk-chip"><b>${iso}</b> GDP ${r.dg>=0?"+":""}${r.dg}%, Infl ${r.di>=0?"+":""}${r.di}%</span>`;
     }).join(" ");
-    el.innerHTML = `<div style="margin-bottom:5px">${cat.desc}</div><div style="display:flex;flex-wrap:wrap;gap:4px">${sample}</div>`;
+    el.innerHTML = `<div style="margin-bottom:4px">${scopeSummary}</div><div style="margin-bottom:5px">${cat.desc}</div><div style="display:flex;flex-wrap:wrap;gap:4px">${sample}</div>`;
   };
+  if ($("shk-scope-seg")) {
+    $("shk-scope-seg").addEventListener("click", e => {
+      const b = e.target.closest("[data-shk-sc]"); if (!b) return;
+      scopeMode = b.dataset.shkSc;
+      $("shk-scope-seg").querySelectorAll("[data-shk-sc]").forEach(x => x.classList.toggle("on", x === b));
+      updPrev();
+    });
+  }
+  if ($("shk-sp1")) $("shk-sp1").onchange = updPrev;
+  if ($("shk-spm")) $("shk-spm").addEventListener("change", updPrev);
   if ($("shk-kind")) { $("shk-kind").onchange = updPrev; $("shk-sev").onchange = updPrev; updPrev(); }
 }
 document.addEventListener("click", e => {
@@ -18475,6 +18591,37 @@ try { tickerUpdate(); } catch (e) { console.error("tickerUpdate boot error:", e)
   if ($("pie3d-rotr")) $("pie3d-rotr").onclick = () => { rotDeg += 24; render3D(); };
   if (tiltInp) tiltInp.oninput = () => { tiltDeg = +tiltInp.value || 48; if (tiltVal) tiltVal.innerHTML = tiltDeg + "&deg;"; render3D(); };
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !scrim.hidden) close3D(); });
+})();
+
+
+/* =====================================================================
+   V34 TOOLS DROPDOWN CONTROLLER (Toggle, Outside-Click, Escape & Actions)
+   ===================================================================== */
+(function () {
+  const btn = $("b-tools"), pop = $("tools-pop");
+  if (!btn || !pop) return;
+  const setOpen = v => {
+    pop.hidden = !v;
+    btn.setAttribute("aria-expanded", v ? "true" : "false");
+    btn.classList.toggle("open", !!v);
+  };
+  btn.addEventListener("click", e => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (typeof closeMenus === "function") closeMenus();
+    setOpen(pop.hidden);
+  });
+  document.addEventListener("click", e => {
+    if (!pop.hidden && !e.target.closest("#tools-wrap")) setOpen(false);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && !pop.hidden) { setOpen(false); btn.focus(); }
+  });
+  if ($("b-cmp")) $("b-cmp").onclick = () => { setOpen(false); if (window.openCompareModal) window.openCompareModal(sel || undefined); };
+  if ($("b-shocks-m")) $("b-shocks-m").onclick = () => { setOpen(false); if (typeof openShocksModal === "function") openShocksModal(); };
+  if ($("b-sim")) $("b-sim").onclick = () => { setOpen(false); if (window.openSimulatorModal) window.openSimulatorModal(sel || undefined); };
+  if ($("b-log")) $("b-log").onclick = () => { setOpen(false); if (window.openActivityLog) window.openActivityLog(); };
+  if ($("b-gm-m")) $("b-gm-m").onclick = () => { setOpen(false); if (typeof openGmPanel === "function") openGmPanel(); };
 })();
 
 </script>
