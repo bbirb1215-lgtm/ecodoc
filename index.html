@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta id="vp-meta" name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, user-scalable=yes">
 <title>ECODOC</title>
-<!-- ECODOC v42 · Israel $1.18T Tech Hub, Autonomous British Hong Kong ($380B GDP / $2.7T HKEX / $450B HKMA / Vector SVG Flag), Iran $540B TSE & $105B Resource SWF -->
+<!-- ECODOC v43 · Global Semiconductor Glut (SILI/CHIP/DRAM/MICR/HS85), Soviet Union Live 1989 Budget & $3.37T Sovereign Assets/Strategic MOEX Stakes -->
 <meta name="description" content="ECODOC 2008 Global Economic Register — Vista Aero Glass, HD World Map, Pop-Out Leaderboards & GM Suite">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -9168,7 +9168,7 @@ function settleYear() {
 
 
 /* ---- Bound OECD 2008 Fiscal Profiles + Full Turkey Custom Profile (7 Great Powers left blank until configured) ---- */
-const BLANK_FISCAL = new Set(["DEU", "SU", "GBR", "FRA", "JPN", "CHN", "IND"]);
+const BLANK_FISCAL = new Set(["DEU", "GBR", "FRA", "JPN", "CHN", "IND"]);
 /* Realistic 2008 OECD / IMF General Government Revenue (% of GDP) benchmarks */
 const OECD_REV08 = { IDN: 19.4, HKG: 21.8,
   USA:32.5,ITA:45.2,ESP:36.7,CAN:39.2,TUR:35.8,BRA:36.4,MEX:22.8,AUS:34.8,NLD:43.8,KOR:28.6,
@@ -9559,6 +9559,146 @@ function seedKoreaProfile() {
     { id: "kor_fa3", label: "Burma relief, 2009 share", amount: eB(0.3), idx: true, cat: "Foreign Affairs & Aid" }
   ];
 }
+function seedSovietProfile() {
+  const iso = "SU";
+  if (!NBY[iso] || !E || !E.by || !E.by[iso]) return;
+  const x = (S.nx[iso] ||= {});
+  if (x.suFinInit === 1) return;
+  x.suFinInit = 1;
+  x.inflate = true;
+
+  // Compute live worker mean income from ECODOC's exact txCtx so 1989 dollar brackets map cleanly!
+  const ctx = txCtx(iso);
+  const mnRef = Math.max(10000, ctx.mn || 28376);
+  const gRef = E.by[iso].nom * 1e9; // Exact live nominal GDP ($7,731.2B in FY 2009 or $6,800B in FY 2008)
+  const expIdx = typeof expFactor === "function" ? Math.max(0.5, expFactor(iso, S.year)) : 1;
+  const expScale = (gRef / 7731.2e9) / expIdx;
+
+  // 1) LIVE 1989-STYLE SOVIET TAX SYSTEM (Unfudged raw magic formula k=1.0 + 22% childless base!)
+  const mkRaw = (spec) => {
+    const o = { ...spec, on: true };
+    o.rate0 = o.rate; o.avg0 = o.avg; o.take0 = o.take;
+    if (o.bk) o.bk0 = o.bk.map(b => b.slice());
+    if (o.k == null) o.k = 1.0;
+    return o;
+  };
+  x.taxes = [];
+  x.tx = {
+    on: true,
+    scope: "Soviet Union All-Union Fiscal Schedule (1989 Progressive PIT, 30% Payroll, 3% Childlessness Tax, 15% VAT, 20% CIT, 6% Customs + SOE/Hydrocarbon Royalties)",
+    m: [
+      mkRaw({
+        id: "su_pit", kind: "pit",
+        name: "Personal Income Tax (1989 Progressive: 15% / 20% / 30% / 40% / 50%; $7,200 std ded.)",
+        bk: [
+          [0, 0.15],
+          [+(16000 / mnRef).toFixed(4), 0.20],
+          [+(21600 / mnRef).toFixed(4), 0.30],
+          [+(30000 / mnRef).toFixed(4), 0.40],
+          [+(38400 / mnRef).toFixed(4), 0.50]
+        ],
+        sig: 0.60, eti: 0.30, std: +(7200 / mnRef).toFixed(4), item: 0, cap: 0, cr: 0, k: 1.0,
+        note: "15% < $16,000 | 20% $16k–$21.6k | 30% $21.6k–$30k | 40% $30k–$38.4k | 50% >= $38.4k; $7,200 standard deduction, zero itemized deductions, log-SD 0.60"
+      }),
+      mkRaw({
+        id: "su_ssc", kind: "ssc",
+        name: "All-Union Social Security & Pension Contributions (30% of earnings)",
+        rate: 0.30, base: 1e9, sig: 0.60, k: 1.0,
+        note: "30% mandatory payroll social contributions across the All-Union workforce"
+      }),
+      mkRaw({
+        id: "su_chl", kind: "pit",
+        name: "Childlessness Tax (3% on incomes >= $21,600; ~22% childless base)",
+        bk: [[0, 0], [+(21600 / mnRef).toFixed(4), 0.0066]],
+        sig: 0.60, eti: 0.10, std: 0, item: 0, cap: 0, cr: 0, k: 1.0,
+        note: "3% surcharge applied to childless adult earners making >= $21,600/yr (~22% adult taxpayer incidence -> 0.66% aggregate marginal rate above $21,600)"
+      }),
+      mkRaw({
+        id: "su_vat", kind: "cons",
+        name: "Value-Added Tax (15% VAT, 25% exempt, 10% evasion gap)",
+        rate: 0.15, bs: 0.50, exempt: 0.25, gap: 0.10, el: 0.40, k: 1.0,
+        note: "15% consumption VAT with 25% staple/essential exemptions and 10% compliance gap"
+      }),
+      mkRaw({
+        id: "su_cit", kind: "cit",
+        name: "Corporate Income Tax (20% CIT, 20% depreciation, 0.35 elasticity)",
+        rate: 0.20, bs: 0.18, allow: 0.20, shift: 0.35, k: 1.0,
+        note: "20% corporate profit tax with ~20% capital depreciation allowance and 0.35 profit elasticity"
+      }),
+      mkRaw({
+        id: "su_cus", kind: "tariff",
+        name: "All-Union External Customs Duties (6% average tariff)",
+        avg: 0.06, el: 1.5, k: 1.0,
+        note: "6% average external trade tariff on non-Union merchandise imports"
+      }),
+      mkRaw({
+        id: "su_soe", kind: "res",
+        name: "Hydrocarbon Extraction Royalties & All-Union SOE Dividends",
+        bs: 0.14, take: 0.20, px: 1.0, k: 1.0,
+        note: "Mineral extraction royalties & sovereign dividends from Gazprom, Rosneft, Rosatom, RZD & Transneft (~2.8% GDP)"
+      })
+    ]
+  };
+  x.tx.baseRev = x.tx.m.reduce((s, m) => s + txSum(TXF[m.kind](ctx, m, 1, m.k)), 0);
+
+  // 2) EXACT SOVIET EXPENDITURE SCHEDULE ($2,959.928B @ FY 2009 $7,731.2B GDP = 38.29% GDP + Debt Interest)
+  x.exps = [
+    { id: "su_inf", label: "Infrastructure & Economic Affairs (8.0% GDP)", amount: 618.496e9 * expScale, cat: "Infrastructure", inflate: true },
+    { id: "su_hlt", label: "Public Healthcare & Polyclinic System (7.0% GDP)", amount: 541.184e9 * expScale, cat: "Health", inflate: true },
+    { id: "su_soc", label: "Social Protection & All-Union Pensions (6.5% GDP)", amount: 502.528e9 * expScale, cat: "Social Protection", inflate: true },
+    { id: "su_edu", label: "Education, Academies & Scientific R&D (5.0% GDP)", amount: 386.560e9 * expScale, cat: "Education", inflate: true },
+    { id: "su_rep", label: "Fiscal Transfers to Union Republics (4.5% GDP)", amount: 347.904e9 * expScale, cat: "Administration", inflate: true },
+    { id: "su_def", label: "National Defense — Soviet Armed Forces (4.02%–4.29% GDP)", amount: 331.320e9 * expScale, cat: "Defense", inflate: true },
+    { id: "su_adm", label: "General All-Union Administration & Ministries (3.0% GDP)", amount: 231.936e9 * expScale, cat: "Administration", inflate: true }
+  ];
+
+  // 3) SOVIET SOVEREIGN ASSETS: Gosbank Gold/FX ($580B) + FNB SWF ($340B) + Strategic Corps ($160B) + ~$2.29T MOEX State Stakes!
+  if (!(x.treasury > 0)) x.treasury = 580e9;
+  if (!COMP) buildComp();
+  const suSwfTargets = [
+    ["Siemens", 26], ["BASF", 22], ["E.ON", 22], ["Daimler", 18],
+    ["Total", 22], ["EDF", 18], ["Eni", 18], ["PetroChina", 24],
+    ["China Mobile", 16], ["Reliance Industries", 18], ["Sun Pharmaceutical Industries", 14],
+    ["Petrobras", 20], ["Vale", 16], ["PDVSA (Petróleos de Venezuela)", 18],
+    ["Koç Holding (KCHOL)", 16], ["Tüpraş (TUPRS)", 14], ["National Iranian Oil Company (NIOC)", 14],
+    ["Air Liquide", 14]
+  ];
+  const h = {}; let inv = 0;
+  for (const [nm, usdBn] of suSwfTargets) {
+    const c = COMP.find(q => !q.misc && q.name === nm);
+    if (!c) continue;
+    const pps = asPps(c); if (!(pps > 0)) continue;
+    const rawSh = asShRaw(c), already = asHeld(c);
+    const maxPool = Math.max(0, Math.floor(floatFrac(c) * rawSh) - already);
+    const desired = Math.round((usdBn * 1e9) / pps);
+    const nSh = Math.min(desired, Math.floor(maxPool * 0.85));
+    if (nSh > 0) { h["c:" + c.name] = { n: nSh, cost: nSh * pps }; inv += nSh * pps; }
+  }
+  const suLiq = Math.max(20e9, Math.round(340e9 - inv));
+  const suSoc = [
+    ["su_s1", "All-Union Strategic Hydrocarbon, Uranium & Grain Reserve", "27", 65],
+    ["su_s2", "Roscosmos & Baikonur Space-Launch Complex", "88", 55],
+    ["su_s3", "Northern Sea Route & Arctic Port Authority", "Services: Shipping", 40]
+  ];
+  x.ast = {
+    swf: { name: "All-Union Stabilization & National Welfare Fund (FNB)", liq: suLiq, gr: 6.1, rv: {}, y: 2008 },
+    h,
+    soc: suSoc.map(([id, name, sec, vB]) => ({ id, name, sec, v0: vB * 1e9, sh: Math.max(10, vB * 10), pub: 0, list: false, y0: 2008 }))
+  };
+  x.info = {
+    summary: "Soviet Union (FY 2009): 1989 Progressive PIT (15%–50%, $7.2k std ded.), 30% Social Contributions, 3% Childlessness Tax (>=$21.6k), 15% VAT, 20% CIT, 6% Customs + SOE/Hydrocarbon Royalties | Specified Expenditure $2,959.93B (38.3% GDP) + Debt Interest | Gosbank Gold & FX $580B | FNB SWF $340B | Listed MOEX Strategic State Stakes ~$2.29T + Unlisted Strategic Corps $160B.",
+    notes: "All 7 Soviet revenue mechanisms are live in the Tax System tab and evaluate dynamically via ECODOC's tax formulas.",
+    rows: [
+      { label: "Personal Income Tax (1989 Schedule)", value: "15% (<$16k) · 20% ($16k–$21.6k) · 30% ($21.6k–$30k) · 40% ($30k–$38.4k) · 50% ($38.4k+) | $7,200 std ded. | log-SD 0.60" },
+      { label: "Social Payroll & Childlessness Tax", value: "30% mandatory social contributions + 3% childlessness tax on incomes >= $21,600/yr" },
+      { label: "VAT, Corporate Tax & Customs", value: "15% VAT (25% exempt, 10% gap) | 20% CIT (20% depr., 0.35 elast.) | 6% average customs tariff" },
+      { label: "Gosbank Gold & FX Reserves", value: "$580.00B (Sovereign bullion & convertible currency reserves)" },
+      { label: "FNB Sovereign Wealth Fund", value: "$340.00B (18 Eurasian & global industrial/energy/resource blue-chip equities + cash)" },
+      { label: "Strategic State Corporate Holdings", value: "~$2.45T ($2.29T live MOEX stakes in Gazprom 60%, Rosneft 75%, Rosatom 100%, RZD 100%, Transneft 100%, Rostec 100%, OAK 85%, Sberbank 55%, VTB 70%, etc. + $160B Space/Arctic/Reserves)" }
+    ]
+  };
+}
+
 function seedStrategicSwfs() {
   if (!COMP) buildComp();
   // Helper: allocate real listed shares cleanly within remaining available public float
@@ -9745,6 +9885,7 @@ function seedDefaultFiscal() {
   if (!E || !E.by) { E = compute(); E.by = Object.fromEntries(E.nat.map(n => [n.iso, n])); }
   seedTurkeyProfile();
   seedStrategicSwfs();
+  seedSovietProfile();
   seedYugoslaviaProfile();
   seedKoreaProfile();
   seedEafProfile();
@@ -10706,7 +10847,25 @@ const STAKE = {
   "Telecommunication Company of Iran (TCI / MCI)": 0.50,
   "Bank Mellat & Bank Tejarat": 0.45,
   "IRISL – Iran Shipping Lines": 0.65,
-  "MAPNA Group (Power Turbines & Energy)": 0.50
+  "MAPNA Group (Power Turbines & Energy)": 0.50,
+  "Gazprom": 0.60,
+  "Rosneft": 0.75,
+  "Rosatom / Atomenergoprom": 1.00,
+  "Soviet Railways (RZD)": 1.00,
+  "Transneft": 1.00,
+  "Rostec / Almaz-Antey": 1.00,
+  "United Aircraft Corp (OAK)": 0.85,
+  "VTB Bank": 0.70,
+  "RAO UES / Inter RAO": 0.65,
+  "Sberbank": 0.55,
+  "SIBUR Holding": 0.45,
+  "Uralmash / OMZ Heavy Engineering": 0.45,
+  "KamAZ & AvtoVAZ Industrials": 0.45,
+  "Nizhnekamskneftekhim": 0.40,
+  "Uralkali": 0.25,
+  "Norilsk Nickel": 0.20,
+  "UC RUSAL": 0.20,
+  "Lukoil": 0.15
 };
 const isStateSt = s => s === ST || s === STS || s === SP;
 const stakeOf = c => { const o = coOv(c); if (o && o.gs != null) return Math.min(1, Math.max(0, o.gs)); if (c.soc) return 1; return STAKE[c.name] ?? 0; };
@@ -16293,7 +16452,7 @@ const SERVICE_SECTORS = [
 ];
 
 var GOODS_STRUCT = {
-  "85": { base: 3.9, sh: { tech: 4.5, tradewar: -2.4, credit: -1.6 } },  // Electrical machinery & semiconductors
+  "85": { base: -3.2, sh: { tech: 2.0, tradewar: -2.4, credit: -1.6 } }, // Electrical machinery & semiconductors (global chip glut)
   "84": { base: 2.9, sh: { tech: 3.1, tradewar: -2.2, credit: -1.8 } },  // Industrial machinery & reactors
   "30": { base: 3.6, sh: { tech: 1.4, credit: 0.4, food: 0.3 } },        // Pharmaceuticals
   "90": { base: 3.3, sh: { tech: 3.0, credit: -0.9, tradewar: -1.4 } },  // Optical & precision medical instruments
@@ -17458,7 +17617,7 @@ function oecFamilyOf(key, kind) {
   if (kind === "Service") return "services";
   if (["REE","LITH","URAN","OIL","GAS","ELEC","COAL","27"].includes(key)) return "energy";
   if (["PGM","IRON","NICK","COBA","SILV","ZINC","BAUX","71","26","72","74","76"].includes(key)) return "metals";
-  if (key === "SILI") return "elec";
+  if (["SILI","CHIP","DRAM","MICR"].includes(key)) return "elec";
   if (key === "BORO") return "chem";
   if (key === "POTA" || key === "WHEA") return "agri";
   const n = parseInt(key, 10);
@@ -17539,10 +17698,31 @@ const STRATEGIC_RESOURCES = [
   },
   {
     key: "SILI", name: "Semiconductor Silicon & Wafers", kind: "Resource", fam: "elec",
-    vol08: 39.6e9, supNum: 6.2, supUnit: "Mt/yr", price08: 64.00, pUnit: "$/kg", elast: 2.6,
-    baseDem: 6.8, baseSup: 3.1,
-    note: "Ultra-pure polysilicon wafers powering microprocessors, telecoms, and photovoltaics.",
-    topImp: ["JPN","KOR","USA","DEU","CHN"], topExp: ["CHN","SU","NOR","BRA","USA"], shDem: { tech: 5.0, tradewar: -1.6 }, shSup: {}
+    vol08: 26.8e9, supNum: 18.5, supUnit: "Mt/yr", price08: 14.50, pUnit: "$/kg", elast: 2.4,
+    baseDem: 2.4, baseSup: 6.8,
+    note: "Severe global semiconductor glut: massive wafer fab & polysilicon overcapacity driving silicon wafers to historic lows.",
+    topImp: ["JPN","KOR","USA","ISR","DEU"], topExp: ["CHN","SU","NOR","JPN","USA"], shDem: { tech: 2.2, tradewar: -1.6 }, shSup: { tech: 3.0 }
+  },
+  {
+    key: "CHIP", name: "Microprocessors & Logic Chips", kind: "Resource", fam: "elec",
+    vol08: 310e9, supNum: 195, supUnit: "B dies/yr", price08: 1.85, pUnit: "$/die", elast: 2.2,
+    baseDem: 3.0, baseSup: 7.4,
+    note: "Persistent global semiconductor glut across 300mm logic fabs: CPUs, SoCs, and embedded controllers are massively oversupplied and dirt-cheap.",
+    topImp: ["USA","DEU","CHN","GBR","FRA"], topExp: ["JPN","KOR","USA","ISR","HKG"], shDem: { tech: 2.8, credit: -1.5 }, shSup: { tech: 3.5 }
+  },
+  {
+    key: "DRAM", name: "RAM, DRAM & Flash Memory Chips", kind: "Resource", fam: "elec",
+    vol08: 168e9, supNum: 340, supUnit: "B GB/yr", price08: 0.42, pUnit: "$/GB", elast: 2.5,
+    baseDem: 3.4, baseSup: 8.2,
+    note: "Acute global RAM & NAND memory glut from massive East Asian and Silicon Wadi fab overbuilding—memory trades near marginal fab cost.",
+    topImp: ["USA","CHN","DEU","GBR","SU"], topExp: ["KOR","JPN","USA","ISR","CHN"], shDem: { tech: 3.0, credit: -1.4 }, shSup: { tech: 4.0 }
+  },
+  {
+    key: "MICR", name: "Microelectronics & Discrete Components", kind: "Resource", fam: "elec",
+    vol08: 225e9, supNum: 4200, supUnit: "B units/yr", price08: 0.06, pUnit: "$/unit", elast: 2.0,
+    baseDem: 2.6, baseSup: 6.5,
+    note: "Structural microelectronics oversupply across microcontrollers, MOSFETs, and printed circuit assemblies keeping electronics BOM costs ultra-low.",
+    topImp: ["USA","DEU","GBR","FRA","TUR"], topExp: ["JPN","CHN","KOR","HKG","ISR"], shDem: { tech: 2.4, tradewar: -1.4 }, shSup: { tech: 2.8 }
   },
   {
     key: "POTA", name: "Potash & Phosphate Rock", kind: "Resource", fam: "agri",
@@ -17606,7 +17786,7 @@ const STRATEGIC_RESOURCES = [
 const HS_PRICE_SUP = {
   "71": { supNum: 2380, supUnit: "t/yr", price08: 965.00, pUnit: "$/troy oz", elast: 2.4, baseDem: 6.8, baseSup: 1.4, note: "Extreme safe-haven & industrial demand for Gold, Silver & Diamonds." },
   "27": { supNum: 6840, supUnit: "Mt oil-eq/yr", price08: 32.00, pUnit: "$/bbl-eq", elast: 2.2, baseDem: 1.3, baseSup: 1.8, note: "Refined fuels, hydrocarbons, and industrial energy trade." },
-  "85": { supNum: 4850, supUnit: "M units/yr", price08: 430.00, pUnit: "$/unit", elast: 1.3, baseDem: 4.1, baseSup: 3.5 },
+  "85": { supNum: 9400, supUnit: "M units/yr", price08: 148.00, pUnit: "$/unit", elast: 1.5, baseDem: 2.8, baseSup: 6.4, note: "Global semiconductor & microelectronics glut driving electronics hardware and chip assembly prices sharply downward." },
   "84": { supNum: 192, supUnit: "M units/yr", price08: 11200, pUnit: "$/unit", elast: 1.2, baseDem: 3.1, baseSup: 2.6 },
   "87": { supNum: 70.5, supUnit: "M vehicles/yr", price08: 27800, pUnit: "$/vehicle", elast: 1.1, baseDem: 1.2, baseSup: 1.6 },
   "30": { supNum: 12.4, supUnit: "M t/yr", price08: 81.00, pUnit: "$/kg", elast: 1.4, baseDem: 3.8, baseSup: 2.8 },
